@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
 
@@ -10,7 +9,8 @@ export default function Home() {
   const router = useRouter();
 
   const handleSignIn = () => {
-    signIn("google", { callbackUrl: "/concerns" });
+    // Temporarily redirect to Google OAuth URL manually
+    window.location.href = "/api/auth/signin";
   };
 
   const handleGoToTownHall = () => {

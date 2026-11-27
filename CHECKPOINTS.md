@@ -2,10 +2,10 @@
 
 ## Progress Tracker
 - **Total Checkpoints**: 50
-- **Completed**: 9
+- **Completed**: 10
 - **In Progress**: 0
-- **Remaining**: 41
-- **Overall Progress**: 18%
+- **Remaining**: 40
+- **Overall Progress**: 20%
 
 ---
 

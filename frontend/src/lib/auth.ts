@@ -1,8 +1,5 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { prisma } from "./prisma";
-import { Adapter } from "next-auth/adapters";
 
 // Get allowed email domains from environment
 const getAllowedDomains = (): string[] => {
@@ -37,7 +34,6 @@ const isAdminEmail = (email: string): boolean => {
 };
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma) as Adapter,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -55,41 +51,18 @@ export const authOptions: NextAuthOptions = {
       // If email is allowed, allow sign-in
       return true;
     },
-    async session({ session, user }) {
-      // Add user ID and role to session
-      if (session.user) {
-        session.user.id = user.id;
-        
-        // Check if user is admin
-        const dbUser = await prisma.user.findUnique({
-          where: { id: user.id },
-          select: { role: true },
-        });
-        
-        session.user.role = dbUser?.role || "STUDENT";
+    async session({ session, token }) {
+      // Add user info to session
+      if (session.user && token) {
+        session.user.id = token.sub!;
+        session.user.role = token.email && isAdminEmail(token.email) ? "ADMIN" : "STUDENT";
       }
       return session;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) {
         token.id = user.id;
-        
-        // Set role for new users
-        const dbUser = await prisma.user.findUnique({
-          where: { id: user.id },
-          select: { role: true, email: true },
-        });
-
-        // Update role to ADMIN if email is in admin list
-        if (dbUser?.email && isAdminEmail(dbUser.email) && dbUser.role !== "ADMIN") {
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { role: "ADMIN" },
-          });
-          token.role = "ADMIN";
-        } else {
-          token.role = dbUser?.role || "STUDENT";
-        }
+        token.role = user.email && isAdminEmail(user.email) ? "ADMIN" : "STUDENT";
       }
       return token;
     },
@@ -99,7 +72,7 @@ export const authOptions: NextAuthOptions = {
   },
   pages: {
     signIn: "/",
-    error: "/auth/error",
+    error: "/",
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
