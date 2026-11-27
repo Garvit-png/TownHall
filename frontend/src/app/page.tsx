@@ -23,14 +23,17 @@ export default function Home() {
       {/* Navbar */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center">
+          <div className="flex items-center gap-3">
             <Image
               src="/logo.png"
               alt="TownHall Logo"
               width={120}
               height={120}
-              className="object-contain dark:invert"
+              className="object-contain"
             />
+            <div className="text-xl md:text-2xl font-semibold text-foreground tracking-wide">
+              Rishihood University
+            </div>
           </div>
           <div className="flex items-center space-x-4">
             <AnimatedThemeToggler
