@@ -29,7 +29,7 @@ export default function Home() {
               alt="TownHall Logo"
               width={120}
               height={120}
-              className="object-contain"
+              className="object-contain dark:invert"
             />
           </div>
           <div className="flex items-center space-x-4">
