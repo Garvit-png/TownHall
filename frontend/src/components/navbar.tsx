@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 export function Navbar() {
@@ -36,10 +36,7 @@ export function Navbar() {
 
         {/* Right Side */}
         <div className="flex items-center space-x-3">
-          <AnimatedThemeToggler
-            variant="circle"
-            className="p-2 rounded-full hover:bg-accent transition-colors"
-          />
+          <ThemeToggle />
           <Button size="sm" onClick={() => window.location.href = "/api/auth/signin"}>
             Sign In
           </Button>

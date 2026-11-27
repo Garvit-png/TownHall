@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -42,10 +42,7 @@ export default function Home() {
 
           {/* Theme Toggle */}
           <div className="flex items-center space-x-4">
-            <AnimatedThemeToggler
-              variant="circle"
-              className="p-2 rounded-full hover:bg-accent transition-colors"
-            />
+            <ThemeToggle />
           </div>
         </div>
       </nav>
