@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
+import Image from "next/image";
 
 export default function Home() {
   const router = useRouter();
@@ -22,7 +23,14 @@ export default function Home() {
       {/* Navbar */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-3">
+            <Image
+              src="/logo.png"
+              alt="TownHall Logo"
+              width={40}
+              height={40}
+              className="rounded-md"
+            />
             <div className="text-2xl font-bold text-primary">TownHall</div>
           </div>
           <div className="flex items-center space-x-4">
