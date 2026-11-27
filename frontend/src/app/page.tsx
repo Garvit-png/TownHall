@@ -23,15 +23,14 @@ export default function Home() {
       {/* Navbar */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center">
             <Image
               src="/logo.png"
               alt="TownHall Logo"
-              width={56}
-              height={56}
+              width={80}
+              height={80}
               className="object-contain"
             />
-            <div className="text-2xl font-bold text-primary">TownHall</div>
           </div>
           <div className="flex items-center space-x-4">
             <AnimatedThemeToggler
