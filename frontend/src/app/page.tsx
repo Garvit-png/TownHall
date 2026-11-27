@@ -4,17 +4,12 @@ import { Button } from "@/components/ui/button";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 export default function Home() {
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-
   useEffect(() => setMounted(true), []);
-
-  const isDark = mounted && resolvedTheme === "dark";
 
   const handleSignIn = () => {
     window.location.href = "/api/auth/signin";
@@ -47,14 +42,10 @@ export default function Home() {
 
           {/* Theme Toggle */}
           <div className="flex items-center space-x-4">
-            {mounted && (
-              <AnimatedThemeToggler
-                variant="circle"
-                theme={isDark ? "dark" : "light"}
-                onThemeChange={(t) => setTheme(t)}
-                className="p-2 rounded-full hover:bg-accent transition-colors"
-              />
-            )}
+            <AnimatedThemeToggler
+              variant="circle"
+              className="p-2 rounded-full hover:bg-accent transition-colors"
+            />
           </div>
         </div>
       </nav>
