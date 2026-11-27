@@ -6,15 +6,17 @@ import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+
 export default function Home() {
   const router = useRouter();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
+  const isDark = mounted && resolvedTheme === "dark";
+
   const handleSignIn = () => {
-    // Temporarily redirect to Google OAuth URL manually
     window.location.href = "/api/auth/signin";
   };
 
@@ -27,6 +29,7 @@ export default function Home() {
       {/* Navbar */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          {/* Logo + Text */}
           <div className="flex items-center space-x-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -41,11 +44,17 @@ export default function Home() {
               <span className="text-xs text-muted-foreground">Rishihood University</span>
             </div>
           </div>
+
+          {/* Theme Toggle */}
           <div className="flex items-center space-x-4">
-            <AnimatedThemeToggler
-              variant="circle"
-              className="p-2 rounded-full hover:bg-accent transition-colors"
-            />
+            {mounted && (
+              <AnimatedThemeToggler
+                variant="circle"
+                theme={isDark ? "dark" : "light"}
+                onThemeChange={(t) => setTheme(t)}
+                className="p-2 rounded-full hover:bg-accent transition-colors"
+              />
+            )}
           </div>
         </div>
       </nav>
@@ -53,7 +62,6 @@ export default function Home() {
       {/* Hero Section */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Headline */}
           <div className="space-y-4">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
               A reliable place for students to raise{" "}
@@ -96,8 +104,7 @@ export default function Home() {
               </div>
               <h3 className="text-lg font-semibold mb-2">Verified student access</h3>
               <p className="text-muted-foreground">
-                Only students with email like name@rishihood.edu.in or name@subdomain.rishihood.edu.in can
-                access the platform.
+                Only students with email like name@rishihood.edu.in can access the platform.
               </p>
             </div>
 
@@ -118,8 +125,8 @@ export default function Home() {
               </div>
               <h3 className="text-lg font-semibold mb-2">One concern per student</h3>
               <p className="text-muted-foreground">
-                Each student can post one concern, encouraging thoughtful submissions and giving equal
-                speaking space.
+                Each student can post one concern, encouraging thoughtful submissions and giving
+                equal speaking space.
               </p>
             </div>
           </div>
@@ -135,4 +142,3 @@ export default function Home() {
     </div>
   );
 }
-
