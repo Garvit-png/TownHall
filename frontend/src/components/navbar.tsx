@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
@@ -8,9 +9,19 @@ export function Navbar() {
   return (
     <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center">
-          <span className="text-2xl font-bold text-primary">TownHall</span>
+        {/* Logo + Text */}
+        <Link href="/" className="flex items-center space-x-3">
+          <Image
+            src="/logo.png"
+            alt="TownHall Logo"
+            width={44}
+            height={44}
+            className="object-contain"
+          />
+          <div className="flex flex-col leading-tight">
+            <span className="text-base font-bold text-foreground">TownHall</span>
+            <span className="text-xs text-muted-foreground">Rishihood University</span>
+          </div>
         </Link>
 
         {/* Nav Links */}
