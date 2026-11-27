@@ -5,9 +5,17 @@ import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
 import Image from "next/image";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 
 export default function Home() {
   const router = useRouter();
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
+
+  const isDark = mounted && resolvedTheme === "dark";
 
   const handleSignIn = () => {
     // Temporarily redirect to Google OAuth URL manually
@@ -23,17 +31,14 @@ export default function Home() {
       {/* Navbar */}
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center">
             <Image
-              src="/logo.png"
+              src={isDark ? "/logo_dark.png" : "/logo.png"}
               alt="TownHall Logo"
               width={120}
               height={120}
               className="object-contain"
             />
-            <div className="text-xl md:text-2xl font-semibold text-foreground tracking-wide">
-              Rishihood University
-            </div>
           </div>
           <div className="flex items-center space-x-4">
             <AnimatedThemeToggler
