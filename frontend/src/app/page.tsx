@@ -27,9 +27,9 @@ export default function Home() {
             <Image
               src="/logo.png"
               alt="TownHall Logo"
-              width={40}
-              height={40}
-              className="rounded-md"
+              width={56}
+              height={56}
+              className="object-contain"
             />
             <div className="text-2xl font-bold text-primary">TownHall</div>
           </div>
