@@ -1,47 +1,122 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { Shield, Users, FileText } from "lucide-react";
 
 export default function Home() {
+  const router = useRouter();
+
+  const handleSignIn = () => {
+    signIn("google", { callbackUrl: "/concerns" });
+  };
+
+  const handleGoToTownHall = () => {
+    router.push("/concerns");
+  };
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-8">
-      <div className="max-w-2xl w-full space-y-8">
-        <div className="text-center space-y-4">
-          <h1 className="text-5xl font-bold">Theme System Demo</h1>
-          <p className="text-xl text-muted-foreground">
-            Click the button below to toggle between light and dark mode
-          </p>
-        </div>
-
-        <div className="flex justify-center">
-          <AnimatedThemeToggler 
-            variant="circle"
-            className="p-4 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 mt-8">
-          <div className="p-6 rounded-lg bg-card border">
-            <h2 className="text-2xl font-semibold mb-2">Light Mode</h2>
-            <p className="text-muted-foreground">
-              Warm #FFEDD2 background with dark text
-            </p>
+    <div className="min-h-screen flex flex-col">
+      {/* Navbar */}
+      <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <div className="text-2xl font-bold text-primary">TownHall</div>
           </div>
-          <div className="p-6 rounded-lg bg-card border">
-            <h2 className="text-2xl font-semibold mb-2">Dark Mode</h2>
-            <p className="text-muted-foreground">
-              Dark #1f1f1f background with warm text
-            </p>
+          <div className="flex items-center space-x-4">
+            <AnimatedThemeToggler
+              variant="circle"
+              className="p-2 rounded-full hover:bg-accent transition-colors"
+            />
           </div>
         </div>
+      </nav>
 
-        <div className="p-6 rounded-lg bg-primary/10 border border-primary">
-          <h3 className="text-xl font-semibold mb-2 text-primary">Primary Color</h3>
-          <p className="text-foreground">
-            Brand red #CC0033 stays consistent across both themes
+      {/* Hero Section */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 md:py-24">
+        <div className="max-w-4xl mx-auto text-center space-y-8">
+          {/* Headline */}
+          <div className="space-y-4">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+              A reliable place for students to raise{" "}
+              <span className="text-primary">concerns together</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
+              This portal is only for verified college students. Every concern is tied to a real
+              student record, so discussions stay authentic and accountable.
+            </p>
+          </div>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
+            <Button
+              size="lg"
+              className="text-lg px-8 py-6 w-full sm:w-auto"
+              onClick={handleSignIn}
+            >
+              Sign In with Google
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="text-lg px-8 py-6 w-full sm:w-auto"
+              onClick={handleGoToTownHall}
+            >
+              Go to TownHall
+            </Button>
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            First search, then vote, and post only if your concern is not already listed.
           </p>
+
+          {/* Feature Cards */}
+          <div className="grid md:grid-cols-3 gap-6 pt-16">
+            <div className="p-6 rounded-lg border bg-card text-left">
+              <div className="mb-4">
+                <Shield className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">Verified student access</h3>
+              <p className="text-muted-foreground">
+                Only students with email like name@rishihood.edu.in or name@subdomain.rishihood.edu.in can
+                access the platform.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-lg border bg-card text-left">
+              <div className="mb-4">
+                <Users className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">Clear and fair voting</h3>
+              <p className="text-muted-foreground">
+                Duplicate issues are reduced by search-first flow, and students can support existing
+                concerns through transparent vote counts.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-lg border bg-card text-left">
+              <div className="mb-4">
+                <FileText className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">One concern per student</h3>
+              <p className="text-muted-foreground">
+                Each student can post one concern, encouraging thoughtful submissions and giving equal
+                speaking space.
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t py-6">
+        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
+          <p>&copy; 2024 TownHall. A student concerns portal for Rishihood University.</p>
+        </div>
+      </footer>
+    </div>
   );
 }
+
