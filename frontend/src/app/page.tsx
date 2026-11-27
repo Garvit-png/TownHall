@@ -7,15 +7,12 @@ import { Shield, Users, FileText } from "lucide-react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-
 export default function Home() {
   const router = useRouter();
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
-
-  const isDark = mounted && resolvedTheme === "dark";
 
   const handleSignIn = () => {
     // Temporarily redirect to Google OAuth URL manually
@@ -33,7 +30,7 @@ export default function Home() {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center">
             <Image
-              src={isDark ? "/logo_dark.png" : "/logo.png"}
+              src="/logo.png"
               alt="TownHall Logo"
               width={120}
               height={120}
