@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
-import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 export default function Home() {
@@ -29,13 +28,7 @@ export default function Home() {
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center">
-            <Image
-              src="/logo.png"
-              alt="TownHall Logo"
-              width={120}
-              height={120}
-              className="object-contain"
-            />
+            <span className="text-2xl font-bold text-primary">TownHall</span>
           </div>
           <div className="flex items-center space-x-4">
             <AnimatedThemeToggler

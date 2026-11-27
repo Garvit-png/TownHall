@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
@@ -11,13 +10,7 @@ export function Navbar() {
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center">
-          <Image
-            src="/logo.png"
-            alt="TownHall Logo"
-            width={120}
-            height={120}
-            className="object-contain"
-          />
+          <span className="text-2xl font-bold text-primary">TownHall</span>
         </Link>
 
         {/* Nav Links */}
