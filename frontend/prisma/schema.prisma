@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// User Model
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  image     String?
+  role      Role      @default(STUDENT)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  concerns  Concern[]
+  votes     Vote[]
+  comments  Comment[]
+
+  @@index([email])
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+// Concern Model
+model Concern {
+  id               String    @id @default(cuid())
+  title            String
+  description      String    @db.Text
+  category         Category
+  status           Status    @default(OPEN)
+  voteCount        Int       @default(0)
+  commentCount     Int       @default(0)
+  authorId         String
+  author           User      @relation(fields: [authorId], references: [id])
+  votes            Vote[]
+  comments         Comment[]
+  proposedSolution String?   @db.Text
+  resolvedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([category, voteCount])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum Category {
+  ADMINISTRATION
+  INFRASTRUCTURE
+  ACADEMICS
+  HOSTEL
+  FOOD
+  TRANSPORT
+  LIBRARY
+  SPORTS
+  EVENTS
+  OTHER
+}
+
+enum Status {
+  OPEN
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+// Vote Model
+model Vote {
+  id        String   @id @default(cuid())
+  userId    String
+  concernId String
+  user      User     @relation(fields: [userId], references: [id])
+  concern   Concern  @relation(fields: [concernId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, concernId])
+  @@index([concernId])
+}
+
+// Comment Model
+model Comment {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  userId    String
+  concernId String
+  user      User     @relation(fields: [userId], references: [id])
+  concern   Concern  @relation(fields: [concernId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([concernId])
+}
+
+// Rate Limit Tracking
+model RateLimit {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String // "POST_CONCERN", "VOTE", "COMMENT"
+  timestamp DateTime @default(now())
+
+  @@index([userId, action, timestamp])
+}
