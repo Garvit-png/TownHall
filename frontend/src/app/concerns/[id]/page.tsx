@@ -298,7 +298,7 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
           )}
 
           {/* Comments List */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             {comments.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -310,34 +310,45 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                 return (
                   <div
                     key={comment.id}
-                    className={cn(
-                      "border rounded-lg p-4",
-                      isAdmin 
-                        ? "border-primary/40 bg-primary/5" 
-                        : "border-border/60 bg-card"
-                    )}
+                    className="flex items-start gap-3"
                   >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2">
+                    {/* Avatar/Logo */}
+                    <div className="shrink-0 mt-1">
+                      {isAdmin ? (
+                        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                          <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L2 7v10c0 5.5 3.8 10.7 10 12 6.2-1.3 10-6.5 10-12V7l-10-5zm0 2.2l8 4v8.3c0 4.4-3.1 8.6-8 9.5-4.9-.9-8-5.1-8-9.5v-8.3l8-4z"/>
+                          </svg>
+                        </div>
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                          <span className="text-xs text-muted-foreground font-medium">A</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Comment Bubble */}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
                         <span className={cn(
                           "text-xs font-medium",
                           isAdmin ? "text-primary" : "text-muted-foreground"
                         )}>
-                          {isAdmin ? "Admin" : "Anonymous"}
+                          {isAdmin ? "Rishihood University" : "Anonymous"}
                         </span>
-                        {isAdmin && (
-                          <Badge variant="outline" className="text-xs border-primary/40 text-primary bg-primary/10">
-                            Official
-                          </Badge>
-                        )}
+                        <span className="text-xs text-muted-foreground">
+                          {timeAgo(comment.created_at)}
+                        </span>
                       </div>
-                      <span className="text-xs text-muted-foreground">
-                        {timeAgo(comment.created_at)}
-                      </span>
+                      <div className="rounded-2xl px-4 py-3 bg-muted/50 inline-block max-w-full">
+                        <p className={cn(
+                          "text-sm leading-relaxed whitespace-pre-line",
+                          isAdmin ? "text-primary/90" : "text-foreground/80"
+                        )}>
+                          {comment.content}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
-                      {comment.content}
-                    </p>
                   </div>
                 );
               })
