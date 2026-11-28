@@ -27,8 +27,8 @@ export default function Home() {
             <Image
               src="/rishi.png"
               alt="Rishihood University Logo"
-              width={48}
-              height={48}
+              width={36}
+              height={36}
               className="object-contain"
             />
             <div className="flex flex-col">
