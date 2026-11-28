@@ -61,13 +61,31 @@ export async function GET(req: NextRequest) {
     else if (sort === "comments") query += ` ORDER BY c.comment_count DESC, c.created_at DESC`;
     else query += ` ORDER BY c.vote_count DESC`;
 
-    // Get total count for pagination
-    const countQuery = query.replace(
-      'SELECT c.id, c.title, c.description, c.category, c.status, c.vote_count, c.comment_count, c.proposed_solution, c.created_at, c.updated_at, CASE WHEN v.user_email IS NOT NULL THEN true ELSE false END as has_voted FROM concerns c LEFT JOIN votes v ON v.concern_id = c.id AND v.user_email = $1',
-      'SELECT COUNT(*) FROM concerns c'
-    ).split('ORDER BY')[0];
+    // Get total count for pagination (without JOIN to avoid duplicates)
+    let countQuery = `SELECT COUNT(DISTINCT c.id) FROM concerns c WHERE 1=1`;
+    const countParams: any[] = [];
+    let countIdx = 1;
     
-    const countResult = await db.query(countQuery, params.slice(0, idx - 1));
+    // Add same filters to count query
+    if (search) {
+      countQuery += ` AND (c.title ILIKE $${countIdx} OR c.description ILIKE $${countIdx})`;
+      countParams.push(`%${search}%`);
+      countIdx++;
+    }
+    if (category !== "all") {
+      countQuery += ` AND c.category = $${countIdx}`;
+      countParams.push(category);
+      countIdx++;
+    }
+    if (filter === "resolved") {
+      countQuery += ` AND c.status = 'RESOLVED'`;
+    } else if (filter === "pending") {
+      countQuery += ` AND c.status = 'OPEN'`;
+    } else if (filter === "trending") {
+      countQuery += ` AND c.vote_count > 10`;
+    }
+    
+    const countResult = await db.query(countQuery, countParams);
     const totalCount = parseInt(countResult.rows[0].count);
     const totalPages = Math.ceil(totalCount / limit);
 
