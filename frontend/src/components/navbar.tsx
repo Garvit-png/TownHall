@@ -54,7 +54,7 @@ export function Navbar() {
             size="sm"
             variant="outline"
             className="text-xs hidden sm:flex"
-            onClick={() => window.location.href = "/api/auth/signin"}
+            onClick={() => window.location.href = "/api/auth/signin/google?callbackUrl=/concerns"}
           >
             Sign In
           </Button>

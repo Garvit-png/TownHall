@@ -9,7 +9,7 @@ export default function Home() {
   const router = useRouter();
 
   const handleSignIn = () => {
-    window.location.href = "/api/auth/signin";
+    window.location.href = "/api/auth/signin/google?callbackUrl=/concerns";
   };
 
   const handleGoToTownHall = () => {
