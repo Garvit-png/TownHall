@@ -81,7 +81,6 @@ export default function ConcernsPage() {
   const [filter, setFilter] = useState<FilterOption>("all");
   const [concerns, setConcerns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [votingId, setVotingId] = useState<string | null>(null);
 
   const fetchConcerns = useCallback(async () => {
     setLoading(true);
@@ -114,9 +113,8 @@ export default function ConcernsPage() {
       signIn("google", { callbackUrl: "/concerns" });
       return;
     }
-    setVotingId(id);
 
-    // Optimistic update
+    // Instant optimistic update - no loading state needed
     setConcerns((prev) =>
       prev.map((c) =>
         c.id === id
@@ -125,6 +123,7 @@ export default function ConcernsPage() {
       )
     );
 
+    // Background API call
     try {
       const res = await fetch("/api/votes", {
         method: "POST",
@@ -133,17 +132,31 @@ export default function ConcernsPage() {
       });
       const data = await res.json();
       if (data.success) {
+        // Sync with server response
         setConcerns((prev) =>
           prev.map((c) =>
             c.id === id ? { ...c, vote_count: data.voteCount, has_voted: data.hasVoted } : c
           )
         );
+      } else {
+        // Revert on error
+        setConcerns((prev) =>
+          prev.map((c) =>
+            c.id === id
+              ? { ...c, vote_count: c.has_voted ? c.vote_count + 1 : c.vote_count - 1, has_voted: !c.has_voted }
+              : c
+          )
+        );
       }
     } catch {
-      // Revert optimistic update on error
-      fetchConcerns();
-    } finally {
-      setVotingId(null);
+      // Revert on error
+      setConcerns((prev) =>
+        prev.map((c) =>
+          c.id === id
+            ? { ...c, vote_count: c.has_voted ? c.vote_count + 1 : c.vote_count - 1, has_voted: !c.has_voted }
+            : c
+        )
+      );
     }
   };
 
@@ -253,15 +266,11 @@ export default function ConcernsPage() {
                 <div className="flex gap-4">
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
-                    <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
+                    <button onClick={() => handleVote(concern.id)}
                       className="flex flex-col items-center gap-0.5 group">
-                      {votingId === concern.id ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                      ) : (
-                        <ChevronUp className={cn("h-5 w-5 transition-colors",
-                          concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                      )}
-                      <span className={cn("text-sm font-medium tabular-nums",
+                      <ChevronUp className={cn("h-5 w-5 transition-colors",
+                        concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+                      <span className={cn("text-sm font-medium tabular-nums transition-colors",
                         concern.has_voted ? "text-primary" : "text-muted-foreground")}>
                         {concern.vote_count}
                       </span>

@@ -15,7 +15,6 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
   const { data: session } = useSession();
   const [concern, setConcern] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [voting, setVoting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
@@ -43,14 +42,16 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
       signIn("google", { callbackUrl: `/concerns/${params.id}` });
       return;
     }
-    setVoting(true);
-    // Optimistic
+
+    // Instant optimistic update
+    const previousState = { ...concern };
     setConcern((prev: any) => ({
       ...prev,
       vote_count: prev.has_voted ? prev.vote_count - 1 : prev.vote_count + 1,
       has_voted: !prev.has_voted,
     }));
 
+    // Background API call
     try {
       const res = await fetch("/api/votes", {
         method: "POST",
@@ -59,17 +60,15 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
       });
       const data = await res.json();
       if (data.success) {
+        // Sync with server response
         setConcern((prev: any) => ({ ...prev, vote_count: data.voteCount, has_voted: data.hasVoted }));
+      } else {
+        // Revert on error
+        setConcern(previousState);
       }
     } catch {
-      // revert
-      setConcern((prev: any) => ({
-        ...prev,
-        vote_count: prev.has_voted ? prev.vote_count - 1 : prev.vote_count + 1,
-        has_voted: !prev.has_voted,
-      }));
-    } finally {
-      setVoting(false);
+      // Revert on error
+      setConcern(previousState);
     }
   };
 
@@ -164,7 +163,6 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
           <div className="flex items-center gap-3 mt-6 pt-6 border-t border-border/60">
             <button
               onClick={handleVote}
-              disabled={voting}
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-md border text-sm font-medium transition-colors",
                 concern.has_voted
@@ -172,7 +170,7 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
                   : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground"
               )}
             >
-              {voting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronUp className="h-4 w-4" />}
+              <ChevronUp className="h-4 w-4" />
               {concern.has_voted ? "Voted" : "Vote"} · {concern.vote_count}
             </button>
 
