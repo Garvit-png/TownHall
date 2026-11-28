@@ -68,8 +68,9 @@ export function ThemeToggle({ className }: { className?: string }) {
     const isDark = resolvedTheme === "dark";
     const newTheme = isDark ? "light" : "dark";
 
-    // No animation support — just switch
-    if (typeof document.startViewTransition !== "function") {
+    // Mobile ya no animation support — directly switch
+    const isMobile = window.matchMedia("(hover: none)").matches;
+    if (typeof document.startViewTransition !== "function" || isMobile) {
       setTheme(newTheme);
       return;
     }
