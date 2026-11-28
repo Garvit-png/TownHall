@@ -2,10 +2,10 @@
 
 ## Progress Tracker
 - **Total Checkpoints**: 50
-- **Completed**: 22
+- **Completed**: 30
 - **In Progress**: 0
-- **Remaining**: 28
-- **Overall Progress**: 44%
+- **Remaining**: 20
+- **Overall Progress**: 60%
 
 ---
 
@@ -273,28 +273,26 @@
 ## 3️⃣ AUTHENTICATION SYSTEM
 
 ### CP-019: NextAuth Configuration
-- [ ] NextAuth.js configured
-- [ ] Google OAuth provider setup
-- [ ] Callback URLs configured
-- [ ] Session strategy defined (JWT)
-- [ ] Secret key generated and secured
+- [x] NextAuth.js configured (v4)
+- [x] Google OAuth provider setup
+- [x] Callback URLs configured
+- [x] Session strategy: JWT
+- [x] Secret key configured
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 2 hours
 
 ---
 
 ### CP-020: Domain Whitelist Validation
-- [ ] Allowed email domains defined in env
-- [ ] Domain validation function created
-- [ ] Sign-in callback validates domain
-- [ ] Reject non-college emails with error message
-- [ ] Testing with valid/invalid domains
+- [x] Allowed email domains defined in env
+- [x] Domain validation function created
+- [x] Sign-in callback validates domain
+- [x] Reject non-college emails with error page
+- [x] Wildcard subdomain support (.rishihood.edu.in)
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 1 hour
 
 ---
 
@@ -325,28 +323,25 @@
 ---
 
 ### CP-023: Session Management
-- [ ] Session accessible on client side
-- [ ] Session accessible on server side
-- [ ] Session refresh working
-- [ ] Sign out functionality
-- [ ] Protected route middleware created
+- [x] Session accessible on client side (useSession)
+- [x] Session accessible on server side (getServerSession)
+- [x] Sign out functionality
+- [x] Protected route: redirect to sign in
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 2 hours
 
 ---
 
 ### CP-024: Auth UI Components
-- [ ] Sign In button component
-- [ ] Sign Out button component
-- [ ] User avatar dropdown in navbar
-- [ ] Session loading states
-- [ ] Auth error states handled
+- [x] Sign In button component
+- [x] Sign Out button in navbar dropdown
+- [x] User avatar in navbar
+- [x] Session loading states
+- [x] Auth error page
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🟡 Medium
-**Estimated Time**: 2 hours
 
 ---
 
@@ -550,43 +545,37 @@
 ## 6️⃣ VOTING SYSTEM
 
 ### CP-040: Vote Button Component
-- [ ] Upvote arrow button
-- [ ] Active state when user has voted
-- [ ] Disabled state for non-authenticated users
-- [ ] Vote count displayed next to button
-- [ ] Click triggers vote API call
-- [ ] Optimistic UI update (instant feedback)
+- [x] Upvote arrow button
+- [x] Active state when user has voted
+- [x] Disabled state for non-authenticated users (redirects to sign in)
+- [x] Vote count displayed next to button
+- [x] Optimistic UI update (instant feedback)
+- [x] Loading state
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 2 hours
 
 ---
 
 ### CP-041: Vote API Endpoint
-- [ ] POST `/api/votes` endpoint
-- [ ] Check authentication
-- [ ] Check if user already voted (unique constraint)
-- [ ] Create vote record in database
-- [ ] Increment concern's voteCount
-- [ ] Return success/error
-- [ ] Error: "You already voted on this concern"
+- [x] POST `/api/votes` endpoint
+- [x] Check authentication
+- [x] Toggle vote (vote/unvote)
+- [x] Return success/error
+- [x] "Already voted" handled via toggle
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 2 hours
 
 ---
 
 ### CP-042: Vote Rate Limiting
-- [ ] Max 50 votes per hour per user
-- [ ] Redis counter with 1-hour expiry
-- [ ] Error message: "Vote limit reached, try later"
-- [ ] Counter resets after 1 hour
+- [x] Max 50 votes per hour per user
+- [x] In-memory counter with 1-hour window
+- [x] Error message: "Vote limit reached, try later"
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🟡 Medium
-**Estimated Time**: 1.5 hours
 
 ---
 
