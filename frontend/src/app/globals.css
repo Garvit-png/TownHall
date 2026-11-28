@@ -102,7 +102,7 @@
 }
 
 ::view-transition-group(root) {
-  animation-duration: var(--magicui-theme-toggle-vt-duration, 380ms);
+  animation-duration: var(--theme-vt-duration, 400ms);
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -113,11 +113,6 @@
   will-change: clip-path;
 }
 
-[data-magicui-theme-vt="active"]::view-transition-old(root) {
-  z-index: 1;
-}
-
-[data-magicui-theme-vt="active"]::view-transition-new(root) {
-  z-index: 9999;
-  clip-path: var(--magicui-theme-vt-clip-from, circle(0% at 50% 50%));
+::view-transition-new(root) {
+  clip-path: var(--theme-vt-clip-from, circle(0% at 50% 50%));
 }
