@@ -11,7 +11,6 @@ import { LogOut, User } from "lucide-react";
 import { useState } from "react";
 
 const navLinks = [
-  { href: "/", label: "Home" },
   { href: "/concerns", label: "Concerns" },
 ];
 
@@ -24,7 +23,7 @@ export function Navbar() {
     <nav className="border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-3">
+        <Link href="/concerns" className="flex items-center space-x-3">
           <Image
             src="/rishi.png"
             alt="Rishihood University"
@@ -86,7 +85,7 @@ export function Navbar() {
                     <p className="text-xs text-muted-foreground truncate">{session.user?.email}</p>
                   </div>
                   <button
-                    onClick={() => signOut({ callbackUrl: "/" })}
+                    onClick={() => signOut({ callbackUrl: "/concerns" })}
                     className="w-full flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   >
                     <LogOut className="h-4 w-4" />
