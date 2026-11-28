@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-const ADMIN_EMAIL = "garvittyagi2003@gmail.com";
+const ADMIN_EMAIL = "garvit.g25166@nst.rishihood.edu.in";
 const RATE_LIMIT_MINUTES = 20;
 
 export async function GET(req: NextRequest) {

@@ -11,7 +11,7 @@ import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import { cn } from "@/lib/utils";
 import { useSession, signIn } from "next-auth/react";
 
-const ADMIN_EMAIL = "garvittyagi2003@gmail.com";
+const ADMIN_EMAIL = "garvit.g25166@nst.rishihood.edu.in";
 
 export default function ConcernDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
