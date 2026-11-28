@@ -315,10 +315,12 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                     {/* Avatar/Logo */}
                     <div className="shrink-0 mt-1">
                       {isAdmin ? (
-                        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                          <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2L2 7v10c0 5.5 3.8 10.7 10 12 6.2-1.3 10-6.5 10-12V7l-10-5zm0 2.2l8 4v8.3c0 4.4-3.1 8.6-8 9.5-4.9-.9-8-5.1-8-9.5v-8.3l8-4z"/>
-                          </svg>
+                        <div className="w-8 h-8 rounded-full overflow-hidden bg-primary flex items-center justify-center">
+                          <img 
+                            src="/logo.png" 
+                            alt="Rishihood" 
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                       ) : (
                         <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
