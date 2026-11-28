@@ -265,7 +265,7 @@ export default function ConcernsPage() {
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-xl font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer mb-3">
+                      <h3 className="text-xl font-normal text-primary hover:text-primary/80 transition-colors cursor-pointer mb-3">
                         {concern.title}
                       </h3>
                     </Link>
