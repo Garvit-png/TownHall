@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Navbar */}
-      <nav className="border-b border-[0.5px] bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <Image
@@ -68,7 +68,7 @@ export default function Home() {
 
           {/* Feature Cards */}
           <div className="grid md:grid-cols-3 gap-6 pt-12">
-            <div className="p-5 rounded-lg border border-[0.5px] bg-card text-left">
+            <div className="p-5 rounded-lg border border-border/40 bg-card text-left">
               <Shield className="h-6 w-6 text-primary mb-3" />
               <h3 className="font-medium mb-1">Verified student access</h3>
               <p className="text-sm text-muted-foreground font-normal">
@@ -76,7 +76,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="p-5 rounded-lg border border-[0.5px] bg-card text-left">
+            <div className="p-5 rounded-lg border border-border/40 bg-card text-left">
               <Users className="h-6 w-6 text-primary mb-3" />
               <h3 className="font-medium mb-1">Clear and fair voting</h3>
               <p className="text-sm text-muted-foreground font-normal">
@@ -84,7 +84,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="p-5 rounded-lg border border-[0.5px] bg-card text-left">
+            <div className="p-5 rounded-lg border border-border/40 bg-card text-left">
               <FileText className="h-6 w-6 text-primary mb-3" />
               <h3 className="font-medium mb-1">One concern per student</h3>
               <p className="text-sm text-muted-foreground font-normal">
@@ -96,7 +96,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[0.5px] py-6">
+      <footer className="border-t py-6">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
           <p>&copy; 2024 TownHall. A student concerns portal for Rishihood University.</p>
         </div>
