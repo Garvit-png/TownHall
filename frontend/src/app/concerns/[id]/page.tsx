@@ -1,77 +1,76 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ChevronUp, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, ChevronUp, MessageCircle, Share2, Loader2 } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import { cn } from "@/lib/utils";
-
-// Mock data - will be replaced with API
-const MOCK_CONCERNS: any[] = [
-  {
-    id: "1",
-    title: "Campus should be 24x7",
-    description: "24x7 campus can help learners in accessing amenities of university and help students do productive work, network, meet together and do everything in a working space rather than doing it inefficiently in their rooms.\n\nThis would significantly improve student productivity and campus life quality. Students often need to work late nights on projects and assignments.",
-    category: "ADMINISTRATION",
-    status: "OPEN",
-    voteCount: 575,
-    commentCount: 12,
-    proposedSolution: "24x7 campus with genuine regulations.",
-    createdAt: new Date("2024-11-01"),
-  },
-  {
-    id: "2",
-    title: "Better food quality in mess",
-    description: "The mess food quality has degraded significantly over the past semester. Students are falling sick frequently due to unhygienic food preparation.\n\nThe current vendor needs to be replaced or proper quality checks need to be implemented.",
-    category: "FOOD",
-    status: "UNDER_REVIEW",
-    voteCount: 432,
-    commentCount: 8,
-    proposedSolution: null,
-    createdAt: new Date("2024-11-05"),
-  },
-  {
-    id: "3",
-    title: "Library should stay open till midnight",
-    description: "Many students need access to library resources during late night study sessions, especially during exams.\n\nCurrently the library closes at 10 PM which is too early for students who have classes till 8 PM.",
-    category: "LIBRARY",
-    status: "IN_PROGRESS",
-    voteCount: 310,
-    commentCount: 5,
-    proposedSolution: "Extend library hours to 12 AM on weekdays.",
-    createdAt: new Date("2024-11-10"),
-  },
-];
+import { useSession, signIn } from "next-auth/react";
 
 export default function ConcernDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const concern = MOCK_CONCERNS.find((c) => c.id === params.id);
-  const [voted, setVoted] = useState(false);
-  const [voteCount, setVoteCount] = useState(concern?.voteCount || 0);
+  const { data: session } = useSession();
+  const [concern, setConcern] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [voting, setVoting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
-  if (!concern) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center space-y-3">
-            <p className="text-lg font-light">Concern not found</p>
-            <Button variant="outline" onClick={() => router.push("/concerns")}>
-              Back to concerns
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const fetchConcern = async () => {
+      try {
+        const res = await fetch(`/api/concerns/${params.id}`);
+        const data = await res.json();
+        if (data.success) {
+          setConcern(data.data);
+        } else {
+          setNotFound(true);
+        }
+      } catch {
+        setNotFound(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchConcern();
+  }, [params.id]);
 
-  const handleVote = () => {
-    setVoted(!voted);
-    setVoteCount(voted ? voteCount - 1 : voteCount + 1);
+  const handleVote = async () => {
+    if (!session) {
+      signIn("google", { callbackUrl: `/concerns/${params.id}` });
+      return;
+    }
+    setVoting(true);
+    // Optimistic
+    setConcern((prev: any) => ({
+      ...prev,
+      vote_count: prev.has_voted ? prev.vote_count - 1 : prev.vote_count + 1,
+      has_voted: !prev.has_voted,
+    }));
+
+    try {
+      const res = await fetch("/api/votes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ concernId: params.id }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setConcern((prev: any) => ({ ...prev, vote_count: data.voteCount, has_voted: data.hasVoted }));
+      }
+    } catch {
+      // revert
+      setConcern((prev: any) => ({
+        ...prev,
+        vote_count: prev.has_voted ? prev.vote_count - 1 : prev.vote_count + 1,
+        has_voted: !prev.has_voted,
+      }));
+    } finally {
+      setVoting(false);
+    }
   };
 
   const handleShare = () => {
@@ -80,13 +79,41 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const timeAgo = (date: Date) => {
-    const diff = Date.now() - new Date(date).getTime();
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days === 0) return "Today";
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const mins = Math.floor(diff / (1000 * 60));
+    if (mins < 60) return `${mins}m ago`;
+    if (hours < 24) return `${hours}h ago`;
     if (days === 1) return "Yesterday";
-    return `${days} days ago`;
+    return `${days}d ago`;
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !concern) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center space-y-3">
+            <p className="text-lg font-light">Concern not found</p>
+            <Button variant="outline" onClick={() => router.push("/concerns")}>Back to concerns</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -106,61 +133,52 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
         <div className="border border-border/60 rounded-lg p-6 bg-card">
           {/* Meta */}
           <div className="flex items-center gap-2 flex-wrap mb-3">
-            <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-              Issue #{concern.id.padStart(2, "0")}
-            </span>
-            <Badge variant="outline" className={cn("text-xs", STATUS_COLORS[concern.status])}>
+            <Badge variant="outline" className={cn("text-xs border-0", STATUS_COLORS[concern.status])}>
               {STATUS_LABELS[concern.status]}
             </Badge>
-            <Badge variant="outline" className="text-xs font-normal">
+            <Badge variant="outline" className="text-xs font-normal border-border/60">
               {CATEGORY_LABELS[concern.category]}
             </Badge>
-            <span className="text-xs text-muted-foreground ml-auto">
-              {timeAgo(concern.createdAt)}
-            </span>
+            <span className="text-xs text-muted-foreground ml-auto">{timeAgo(concern.created_at)}</span>
           </div>
 
           {/* Title */}
-          <h1 className="text-2xl font-light mb-4">{concern.title}</h1>
+          <h1 className="text-2xl font-semibold text-primary mb-4">{concern.title}</h1>
 
           {/* Description */}
-          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+          <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
             {concern.description}
           </p>
 
           {/* Proposed Solution */}
-          {concern.proposedSolution && (
+          {concern.proposed_solution && (
             <div className="mt-6 border-l-2 border-primary/40 pl-4">
-              <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1">
-                Proposed Solution
-              </p>
-              <p className="text-sm text-muted-foreground">{concern.proposedSolution}</p>
+              <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1">Proposed Solution</p>
+              <p className="text-sm text-muted-foreground">{concern.proposed_solution}</p>
             </div>
           )}
 
-          {/* Anonymous note */}
-          <p className="text-xs text-muted-foreground mt-6 italic">
-            Student posts stay anonymous here
-          </p>
+          <p className="text-xs text-muted-foreground mt-6 italic">Student posts stay anonymous here</p>
 
           {/* Actions */}
           <div className="flex items-center gap-3 mt-6 pt-6 border-t border-border/60">
             <button
               onClick={handleVote}
+              disabled={voting}
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-md border text-sm font-medium transition-colors",
-                voted
+                concern.has_voted
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground"
               )}
             >
-              <ChevronUp className="h-4 w-4" />
-              {voted ? "Voted" : "Vote"} · {voteCount}
+              {voting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronUp className="h-4 w-4" />}
+              {concern.has_voted ? "Voted" : "Vote"} · {concern.vote_count}
             </button>
 
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MessageCircle className="h-4 w-4" />
-              {concern.commentCount} comments
+              {concern.comment_count} comments
             </div>
 
             <button
