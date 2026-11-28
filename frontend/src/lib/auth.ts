@@ -59,7 +59,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: {
     signIn: "/",
-    error: "/",
+    error: "/api/auth/error",
   },
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
 });
