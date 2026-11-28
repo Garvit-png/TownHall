@@ -13,9 +13,10 @@ import { useSession, signIn } from "next-auth/react";
 
 const ADMIN_EMAIL = "garvittyagi2003@gmail.com";
 
-export default function ConcernDetailPage({ params }: { params: { id: string } }) {
+export default function ConcernDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { data: session } = useSession();
+  const [concernId, setConcernId] = useState<string>("");
   const [concern, setConcern] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [voting, setVoting] = useState(false);
@@ -27,9 +28,15 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
   const [commentError, setCommentError] = useState("");
 
   useEffect(() => {
+    params.then((p) => setConcernId(p.id));
+  }, [params]);
+
+  useEffect(() => {
+    if (!concernId) return;
+    
     const fetchConcern = async () => {
       try {
-        const res = await fetch(`/api/concerns/${params.id}`);
+        const res = await fetch(`/api/concerns/${concernId}`);
         const data = await res.json();
         if (data.success) {
           setConcern(data.data);
@@ -45,7 +52,7 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
     
     const fetchComments = async () => {
       try {
-        const res = await fetch(`/api/comments?concernId=${params.id}`);
+        const res = await fetch(`/api/comments?concernId=${concernId}`);
         const data = await res.json();
         if (data.success) {
           setComments(data.data);
@@ -57,11 +64,11 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
     
     fetchConcern();
     fetchComments();
-  }, [params.id]);
+  }, [concernId]);
 
   const handleVote = async () => {
     if (!session) {
-      signIn("google", { callbackUrl: `/concerns/${params.id}` });
+      signIn("google", { callbackUrl: `/concerns/${concernId}` });
       return;
     }
     setVoting(true);
@@ -76,7 +83,7 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
       const res = await fetch("/api/votes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ concernId: params.id }),
+        body: JSON.stringify({ concernId: concernId }),
       });
       const data = await res.json();
       if (data.success) {
@@ -102,7 +109,7 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
 
   const handleSubmitComment = async () => {
     if (!session) {
-      signIn("google", { callbackUrl: `/concerns/${params.id}` });
+      signIn("google", { callbackUrl: `/concerns/${concernId}` });
       return;
     }
     
@@ -115,7 +122,7 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
       const res = await fetch("/api/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ concernId: params.id, content: commentText }),
+        body: JSON.stringify({ concernId: concernId, content: commentText }),
       });
       
       const data = await res.json();
@@ -284,7 +291,7 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
           ) : (
             <div className="border border-border/60 rounded-lg p-4 bg-muted/30 mb-6 text-center">
               <p className="text-sm text-muted-foreground mb-3">Sign in to add comments</p>
-              <Button size="sm" onClick={() => signIn("google", { callbackUrl: `/concerns/${params.id}` })}>
+              <Button size="sm" onClick={() => signIn("google", { callbackUrl: `/concerns/${concernId}` })}>
                 Sign In
               </Button>
             </div>
