@@ -89,7 +89,7 @@
     @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
     font-family: var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv11", "ss01";
-    font-size: 14px;
+    font-size: 15.4px; /* 110% of 14px = ~15.4px */
     line-height: 1.6;
     letter-spacing: -0.01em;
   }
