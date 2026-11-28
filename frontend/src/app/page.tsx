@@ -50,11 +50,11 @@ export default function Home() {
         <div className="max-w-4xl mx-auto text-center space-y-8">
           {/* Headline */}
           <div className="space-y-4">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
               A reliable place for students to raise{" "}
               <span className="text-primary">concerns together.</span>
             </h1>
-            <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+            <p className="text-base text-muted-foreground max-w-xl mx-auto font-normal">
               Only for verified Rishihood students. Search, vote, and post your concerns anonymously.
             </p>
           </div>
@@ -73,24 +73,24 @@ export default function Home() {
           <div className="grid md:grid-cols-3 gap-6 pt-12">
             <div className="p-5 rounded-lg border bg-card text-left">
               <Shield className="h-6 w-6 text-primary mb-3" />
-              <h3 className="font-semibold mb-1">Verified student access</h3>
-              <p className="text-sm text-muted-foreground">
+              <h3 className="font-medium mb-1">Verified student access</h3>
+              <p className="text-sm text-muted-foreground font-normal">
                 Only @rishihood.edu.in emails can access the platform.
               </p>
             </div>
 
             <div className="p-5 rounded-lg border bg-card text-left">
               <Users className="h-6 w-6 text-primary mb-3" />
-              <h3 className="font-semibold mb-1">Clear and fair voting</h3>
-              <p className="text-sm text-muted-foreground">
+              <h3 className="font-medium mb-1">Clear and fair voting</h3>
+              <p className="text-sm text-muted-foreground font-normal">
                 Search first, then vote or post if your concern isn't listed.
               </p>
             </div>
 
             <div className="p-5 rounded-lg border bg-card text-left">
               <FileText className="h-6 w-6 text-primary mb-3" />
-              <h3 className="font-semibold mb-1">One concern per student</h3>
-              <p className="text-sm text-muted-foreground">
+              <h3 className="font-medium mb-1">One concern per student</h3>
+              <p className="text-sm text-muted-foreground font-normal">
                 One post per student — equal voice for everyone.
               </p>
             </div>
