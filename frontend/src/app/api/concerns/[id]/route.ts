@@ -24,7 +24,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ success: false, error: "Concern not found." }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, data: result.rows[0] });
+    return NextResponse.json(
+      { success: true, data: result.rows[0] },
+      {
+        headers: {
+          // Cache individual concern for 60 seconds
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        },
+      }
+    );
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

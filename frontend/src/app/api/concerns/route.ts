@@ -59,7 +59,17 @@ export async function GET(req: NextRequest) {
     else query += ` ORDER BY c.vote_count DESC`;
 
     const result = await db.query(query, params);
-    return NextResponse.json({ success: true, data: result.rows });
+
+    return NextResponse.json(
+      { success: true, data: result.rows },
+      {
+        headers: {
+          // Cache for 30 seconds on CDN, but always revalidate
+          // This means: serve cached version but check for updates every 30s
+          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+        },
+      }
+    );
   } catch (err: any) {
     console.error("GET /api/concerns error:", err);
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
