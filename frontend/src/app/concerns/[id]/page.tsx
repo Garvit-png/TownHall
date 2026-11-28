@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ChevronUp, MessageCircle, Share2, Loader2 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, ChevronUp, MessageCircle, Share2, Loader2, Send } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import { cn } from "@/lib/utils";
 import { useSession, signIn } from "next-auth/react";
+
+const ADMIN_EMAIL = "garvittyagi2003@gmail.com";
 
 export default function ConcernDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
@@ -18,6 +21,10 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
   const [voting, setVoting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [comments, setComments] = useState<any[]>([]);
+  const [commentText, setCommentText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [commentError, setCommentError] = useState("");
 
   useEffect(() => {
     const fetchConcern = async () => {
@@ -35,7 +42,21 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
         setLoading(false);
       }
     };
+    
+    const fetchComments = async () => {
+      try {
+        const res = await fetch(`/api/comments?concernId=${params.id}`);
+        const data = await res.json();
+        if (data.success) {
+          setComments(data.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch comments:", err);
+      }
+    };
+    
     fetchConcern();
+    fetchComments();
   }, [params.id]);
 
   const handleVote = async () => {
@@ -77,6 +98,40 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleSubmitComment = async () => {
+    if (!session) {
+      signIn("google", { callbackUrl: `/concerns/${params.id}` });
+      return;
+    }
+    
+    if (!commentText.trim()) return;
+    
+    setSubmitting(true);
+    setCommentError("");
+    
+    try {
+      const res = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ concernId: params.id, content: commentText }),
+      });
+      
+      const data = await res.json();
+      
+      if (data.success) {
+        setComments([data.data, ...comments]);
+        setCommentText("");
+        setConcern((prev: any) => ({ ...prev, comment_count: prev.comment_count + 1 }));
+      } else {
+        setCommentError(data.error || "Failed to post comment");
+      }
+    } catch (err) {
+      setCommentError("Failed to post comment");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const timeAgo = (dateStr: string) => {
@@ -188,6 +243,98 @@ export default function ConcernDetailPage({ params }: { params: { id: string } }
               <Share2 className="h-4 w-4" />
               {copied ? "Copied!" : "Share"}
             </button>
+          </div>
+        </div>
+
+        {/* Comments Section */}
+        <div className="mt-8">
+          <h2 className="text-xl font-normal mb-4">Comments ({comments.length})</h2>
+
+          {/* Add Comment */}
+          {session ? (
+            <div className="border border-border/60 rounded-lg p-4 bg-card mb-6">
+              <Textarea
+                placeholder="Add your comment..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                maxLength={500}
+                className="mb-2 min-h-[100px] resize-none"
+              />
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">
+                  {commentText.length}/500 characters
+                </span>
+                <Button
+                  onClick={handleSubmitComment}
+                  disabled={!commentText.trim() || submitting}
+                  size="sm"
+                >
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                  ) : (
+                    <Send className="h-4 w-4 mr-1" />
+                  )}
+                  Post Comment
+                </Button>
+              </div>
+              {commentError && (
+                <p className="text-xs text-destructive mt-2">{commentError}</p>
+              )}
+            </div>
+          ) : (
+            <div className="border border-border/60 rounded-lg p-4 bg-muted/30 mb-6 text-center">
+              <p className="text-sm text-muted-foreground mb-3">Sign in to add comments</p>
+              <Button size="sm" onClick={() => signIn("google", { callbackUrl: `/concerns/${params.id}` })}>
+                Sign In
+              </Button>
+            </div>
+          )}
+
+          {/* Comments List */}
+          <div className="space-y-3">
+            {comments.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No comments yet. Be the first!</p>
+              </div>
+            ) : (
+              comments.map((comment) => {
+                const isAdmin = comment.user_email === ADMIN_EMAIL;
+                return (
+                  <div
+                    key={comment.id}
+                    className={cn(
+                      "border rounded-lg p-4",
+                      isAdmin 
+                        ? "border-primary/40 bg-primary/5" 
+                        : "border-border/60 bg-card"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className={cn(
+                          "text-xs font-medium",
+                          isAdmin ? "text-primary" : "text-muted-foreground"
+                        )}>
+                          {isAdmin ? "Admin" : "Anonymous"}
+                        </span>
+                        {isAdmin && (
+                          <Badge variant="outline" className="text-xs border-primary/40 text-primary bg-primary/10">
+                            Official
+                          </Badge>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {timeAgo(comment.created_at)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
+                      {comment.content}
+                    </p>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </main>
