@@ -292,33 +292,33 @@ export default function ConcernsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-muted-foreground">ISSUE #{String(index + 1).padStart(2, "0")}</span>
+                        <span className="text-xs text-muted-foreground/70 tracking-wide">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                         <Badge variant="outline" className={cn("text-xs border-0", STATUS_COLORS[concern.status])}>
                           {STATUS_LABELS[concern.status]}
                         </Badge>
                       </div>
-                      <span className="text-xs text-muted-foreground">{timeAgo(concern.createdAt)}</span>
+                      <span className="text-xs text-muted-foreground/60">{timeAgo(concern.createdAt)}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-base font-medium hover:text-primary transition-colors cursor-pointer">
+                      <h3 className="text-base font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer mt-0.5">
                         {concern.title}
                       </h3>
                     </Link>
 
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                    <p className="text-sm text-foreground/70 mt-1.5 line-clamp-2 leading-relaxed">
                       {concern.description}
                     </p>
 
-                    <div className="flex items-center gap-4 mt-3">
-                      <Badge variant="outline" className="text-xs font-normal">
+                    <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border/40">
+                      <Badge variant="outline" className="text-xs font-normal text-muted-foreground border-border/60">
                         {CATEGORY_LABELS[concern.category]}
                       </Badge>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground/70">
                         <MessageCircle className="h-3.5 w-3.5" />
-                        {concern.commentCount}
+                        <span>{concern.commentCount} comments</span>
                       </div>
-                      <span className="text-xs text-muted-foreground italic">Anonymous</span>
+                      <span className="text-xs text-muted-foreground/50 italic ml-auto">Anonymous</span>
                     </div>
                   </div>
                 </div>
