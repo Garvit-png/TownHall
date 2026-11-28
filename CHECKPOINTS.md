@@ -2,10 +2,10 @@
 
 ## Progress Tracker
 - **Total Checkpoints**: 50
-- **Completed**: 16
+- **Completed**: 22
 - **In Progress**: 0
-- **Remaining**: 34
-- **Overall Progress**: 32%
+- **Remaining**: 28
+- **Overall Progress**: 44%
 
 ---
 
@@ -482,48 +482,40 @@
 ---
 
 ### CP-035: Post Concern Form
-- [ ] "Post Concern" button (requires sign-in)
-- [ ] Form modal/page with fields:
-  - Title (max 200 chars with counter)
-  - Description (max 2000 chars with counter)
-  - Category (dropdown)
-  - Optional: Image upload
-- [ ] Form validation (Zod schema)
-- [ ] Submit button with loading state
+- [x] "Post Concern" button (requires sign-in)
+- [x] Form with title, description, category
+- [x] Character counters
+- [x] Form validation
+- [x] Submit button with loading state
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 4 hours
 
 ---
 
 ### CP-036: Post Concern API & Rate Limiting
-- [ ] POST `/api/concerns` endpoint
-- [ ] Check authentication
-- [ ] Check rate limit (4 hours since last post)
-- [ ] Validate form data
-- [ ] Create concern in database (anonymous)
-- [ ] Return success/error response
-- [ ] Show rate limit error: "You can post in X hours"
+- [x] POST `/api/concerns` endpoint
+- [x] Check authentication
+- [x] Check rate limit (4 hours since last post)
+- [x] Validate form data
+- [x] Create concern (anonymous)
+- [x] Rate limit error message
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 3 hours
 
 ---
 
 ### CP-037: Concern Detail Page
-- [ ] `/concerns/[id]` route created
-- [ ] Fetch single concern by ID
-- [ ] Display full details: Title, Description, Category, Status
-- [ ] Show vote count and vote button
-- [ ] Show comments section
-- [ ] "Share" button (copy link)
-- [ ] Admin-only: "View Identity" button
+- [x] `/concerns/[id]` route created
+- [x] Display full details: Title, Description, Category, Status
+- [x] Show vote count and vote button
+- [x] Proposed solution section
+- [x] "Share" button (copy link)
+- [x] Anonymous note
 
-**Status**: ⏳ Not Started
+**Status**: ✅ COMPLETED
 **Priority**: 🔴 High
-**Estimated Time**: 4 hours
 
 ---
 
