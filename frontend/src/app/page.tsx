@@ -4,17 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
+import { signIn } from "next-auth/react";
 
 export default function Home() {
   const router = useRouter();
-
-  const handleSignIn = () => {
-    window.location.href = "/api/auth/signin/google?callbackUrl=/concerns";
-  };
-
-  const handleGoToTownHall = () => {
-    router.push("/concerns");
-  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -35,10 +28,10 @@ export default function Home() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-            <Button size="lg" className="text-base px-8 w-full sm:w-auto" onClick={handleSignIn}>
+            <Button size="lg" className="text-base px-8 w-full sm:w-auto" onClick={() => signIn("google", { callbackUrl: "/concerns" })}>
               Sign In with Google
             </Button>
-            <Button size="lg" variant="outline" className="text-base px-8 w-full sm:w-auto" onClick={handleGoToTownHall}>
+            <Button size="lg" variant="outline" className="text-base px-8 w-full sm:w-auto" onClick={() => router.push("/concerns")}>
               Go to TownHall
             </Button>
           </div>
