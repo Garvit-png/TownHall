@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { Navbar } from "@/components/navbar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, ChevronUp, MessageCircle, Plus, Loader2 } from "lucide-react";
+import { Search, ChevronUp, MessageCircle, Plus, Loader2, CheckCircle2, X } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import type { SortOption, FilterOption } from "@/types";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 
 const SORT_OPTIONS = [
@@ -40,6 +40,37 @@ const CATEGORIES = [
   { value: "EVENTS", label: "Events" },
   { value: "OTHER", label: "Other" },
 ];
+
+function SuccessBanner({ onClose }: { onClose: () => void }) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("posted") === "true") {
+      setShow(true);
+      // Remove query param from URL
+      router.replace("/concerns", { scroll: false });
+      // Auto-hide after 5 seconds
+      setTimeout(() => setShow(false), 5000);
+    }
+  }, [searchParams, router]);
+
+  if (!show) return null;
+
+  return (
+    <div className="mb-6 rounded-md border border-green-500/40 bg-green-500/10 px-4 py-3 flex items-center justify-between gap-4 animate-in slide-in-from-top-2">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="h-5 w-5 text-green-600" />
+        <p className="text-sm text-green-700 dark:text-green-400 font-medium">Your concern has been posted successfully!</p>
+      </div>
+      <button onClick={() => { setShow(false); onClose(); }} className="text-green-600 hover:text-green-700">
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
 
 export default function ConcernsPage() {
   const router = useRouter();
@@ -161,6 +192,11 @@ export default function ConcernsPage() {
             </Button>
           </div>
         )}
+
+        {/* Success banner */}
+        <Suspense fallback={null}>
+          <SuccessBanner onClose={() => {}} />
+        </Suspense>
 
         {/* Search & Filters */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
