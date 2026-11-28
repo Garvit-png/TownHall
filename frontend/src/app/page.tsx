@@ -1,16 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Navbar } from "@/components/navbar";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
-import Image from "next/image";
 
 export default function Home() {
   const router = useRouter();
 
   const handleSignIn = () => {
-    // Temporarily redirect to Google OAuth URL manually
     window.location.href = "/api/auth/signin";
   };
 
@@ -20,32 +18,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Navbar */}
-      <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Image
-              src="/rishi.png"
-              alt="Rishihood University Logo"
-              width={36}
-              height={36}
-              className="object-contain"
-            />
-            <div className="flex flex-col">
-              <div className="text-lg font-bold leading-tight">TownHall</div>
-              <div className="text-sm text-muted-foreground leading-tight">Rishihood University</div>
-            </div>
-          </div>
-          <div className="flex items-center space-x-4">
-            <ThemeToggle className="p-2 rounded-full hover:bg-accent transition-colors" />
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Hero Section */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Headline */}
           <div className="space-y-4">
             <h1 className="text-4xl md:text-5xl font-light tracking-tight">
               A reliable place for students to raise{" "}
@@ -96,12 +73,11 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-6">
+      <footer className="border-t border-border/60 py-6">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>&copy; 2024 TownHall. A student concerns portal for Rishihood University.</p>
+          <p>&copy; 2024 TownHall · Rishihood University</p>
         </div>
       </footer>
     </div>
   );
 }
-
