@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const filter = searchParams.get("filter") || "all";
   const userEmail = searchParams.get("userEmail") || "";
   const page = parseInt(searchParams.get("page") || "1");
-  const limit = parseInt(searchParams.get("limit") || "15");
+  const limit = parseInt(searchParams.get("limit") || "5");
   const offset = (page - 1) * limit;
 
   try {
