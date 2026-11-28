@@ -317,7 +317,7 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                       {isAdmin ? (
                         <div className="w-8 h-8 rounded-full overflow-hidden bg-primary flex items-center justify-center">
                           <img 
-                            src="/logo.png" 
+                            src="/rishi.png" 
                             alt="Rishihood" 
                             className="w-full h-full object-cover"
                           />
