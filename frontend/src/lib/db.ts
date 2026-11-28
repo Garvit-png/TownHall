@@ -15,11 +15,14 @@ export function getPool(): Pool {
     pool = new Pool({
       connectionString,
       ssl: { rejectUnauthorized: false },
-      // Increased pool size for high concurrency
-      // Supabase pooler can handle this easily
-      max: 10, // Increased from 2 to 10
-      idleTimeoutMillis: 10000,
-      connectionTimeoutMillis: 5000,
+      // Increased for extreme load (600+ concurrent users)
+      max: 20, // Increased from 10 to 20
+      min: 2, // Keep minimum connections alive
+      idleTimeoutMillis: 30000, // 30s idle timeout
+      connectionTimeoutMillis: 10000, // 10s connection timeout (increased from 5s)
+      // Queue settings for high load
+      allowExitOnIdle: false, // Keep connections alive
+      maxUses: 7500, // Max uses before closing connection
     });
 
     pool.on("error", (err) => {
