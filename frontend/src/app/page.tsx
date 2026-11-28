@@ -4,10 +4,31 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { useRouter } from "next/navigation";
 import { Shield, Users, FileText } from "lucide-react";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
+import { useEffect } from "react";
 
 export default function Home() {
   const router = useRouter();
+  const { data: session, status } = useSession();
+
+  // Agar already signed in hai toh seedha /concerns pe bhejo
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/concerns");
+    }
+  }, [status, router]);
+
+  // Loading state
+  if (status === "loading" || status === "authenticated") {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -28,10 +49,19 @@ export default function Home() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-            <Button size="lg" className="text-base px-8 w-full sm:w-auto" onClick={() => signIn("google", { callbackUrl: "/concerns" })}>
+            <Button
+              size="lg"
+              className="text-base px-8 w-full sm:w-auto"
+              onClick={() => signIn("google", { callbackUrl: "/concerns" })}
+            >
               Sign In with Google
             </Button>
-            <Button size="lg" variant="outline" className="text-base px-8 w-full sm:w-auto" onClick={() => router.push("/concerns")}>
+            <Button
+              size="lg"
+              variant="outline"
+              className="text-base px-8 w-full sm:w-auto"
+              onClick={() => router.push("/concerns")}
+            >
               Go to TownHall
             </Button>
           </div>
