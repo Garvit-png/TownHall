@@ -1,17 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { Pool } from "pg";
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
-  max: 20, // Increased for extreme concurrency
-  min: 2,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000,
-  allowExitOnIdle: false,
-  maxUses: 7500,
-});
+import { getPool } from "./db";
 
 const getAllowedDomains = (): string[] => {
   const domains = process.env.ALLOWED_EMAIL_DOMAINS || "";
@@ -34,6 +23,7 @@ export const isAdminEmail = (email: string): boolean => {
 
 async function upsertUser(email: string, name: string | null, image: string | null, role: string) {
   try {
+    const pool = getPool();
     await pool.query(
       `INSERT INTO users (email, name, image, role, updated_at)
        VALUES ($1, $2, $3, $4, NOW())

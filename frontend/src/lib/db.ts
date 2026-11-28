@@ -1,49 +1,64 @@
 import { Pool } from "pg";
 
-// Supabase Transaction Pooler (port 6543) is designed for serverless
-// It handles connection pooling at the infrastructure level
-// Safe for 1000+ concurrent users
+// Singleton pool instance - shared across all API routes
+// This prevents creating multiple pools in serverless environment
 
-let pool: Pool | null = null;
+let globalPool: Pool | null = null;
 
 export function getPool(): Pool {
-  if (!pool) {
-    // Always use DATABASE_URL (transaction pooler, port 6543)
-    // This is Supabase's connection pooler - handles high concurrency
+  if (!globalPool) {
+    // Use DATABASE_URL (Supabase transaction pooler, port 6543)
+    // Built for serverless with connection pooling at infrastructure level
     const connectionString = process.env.DATABASE_URL;
 
-    pool = new Pool({
+    if (!connectionString) {
+      throw new Error("DATABASE_URL environment variable is not set");
+    }
+
+    globalPool = new Pool({
       connectionString,
       ssl: { rejectUnauthorized: false },
-      // Increased for extreme load (600+ concurrent users)
-      max: 20, // Increased from 10 to 20
-      min: 2, // Keep minimum connections alive
-      idleTimeoutMillis: 30000, // 30s idle timeout
-      connectionTimeoutMillis: 10000, // 10s connection timeout (increased from 5s)
-      // Queue settings for high load
-      allowExitOnIdle: false, // Keep connections alive
-      maxUses: 7500, // Max uses before closing connection
+      
+      // Reduced pool size for serverless - each serverless function instance
+      // creates its own pool, so we keep this small
+      max: 5, // Max 5 connections per serverless instance
+      min: 0, // No minimum connections (serverless scales to zero)
+      
+      // Aggressive timeouts for serverless
+      idleTimeoutMillis: 10000, // Close idle connections after 10s
+      connectionTimeoutMillis: 5000, // 5s connection timeout
+      
+      // Serverless optimizations
+      allowExitOnIdle: true, // Allow process to exit when connections idle
     });
 
-    pool.on("error", (err) => {
-      console.error("DB pool error:", err.message);
-      pool = null; // Reset pool on error so it reconnects
+    globalPool.on("error", (err) => {
+      console.error("Unexpected DB pool error:", err.message);
+      // Don't reset pool here - let it recover
+    });
+
+    // Graceful shutdown
+    process.on("SIGINT", async () => {
+      if (globalPool) {
+        await globalPool.end();
+        globalPool = null;
+      }
     });
   }
-  return pool;
+  
+  return globalPool;
 }
 
 export const db = {
   query: async (text: string, params?: any[]) => {
+    const pool = getPool();
     try {
-      return await getPool().query(text, params);
+      const result = await pool.query(text, params);
+      return result;
     } catch (err: any) {
-      // Reset pool on connection errors so next request gets fresh connection
-      if (err.code === "ECONNRESET" || err.code === "ETIMEDOUT" || err.code === "57P01") {
-        pool = null;
-      }
-      console.error("DB Query Error:", err.message);
+      console.error("DB Query Error:", err.message, "Query:", text.substring(0, 100));
       throw err;
     }
   },
 };
+
