@@ -1,19 +1,38 @@
 import { Pool } from "pg";
 
-// Singleton pool for the app
-let pool: Pool;
+declare global {
+  var _pgPool: Pool | undefined;
+}
 
-function getPool() {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
-      max: 10,
+function getPool(): Pool {
+  if (!global._pgPool) {
+    const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
+    
+    global._pgPool = new Pool({
+      connectionString,
+      ssl: process.env.NODE_ENV === "production" 
+        ? { rejectUnauthorized: false }
+        : false,
+      max: 3,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+    });
+
+    global._pgPool.on("error", (err) => {
+      console.error("Unexpected DB pool error:", err);
     });
   }
-  return pool;
+  return global._pgPool;
 }
 
 export const db = {
-  query: (text: string, params?: any[]) => getPool().query(text, params),
+  query: async (text: string, params?: any[]) => {
+    const pool = getPool();
+    try {
+      return await pool.query(text, params);
+    } catch (err: any) {
+      console.error("DB Query Error:", err.message, "\nQuery:", text);
+      throw err;
+    }
+  },
 };
