@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ export default function ProgressPage() {
     resolved: [],
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchProgress();
@@ -40,14 +42,18 @@ export default function ProgressPage() {
 
   const fetchProgress = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch("/api/progress");
       const data = await res.json();
       if (data.success) {
         setConcerns(data.data);
+      } else {
+        setError(data.error || "Failed to load progress");
       }
     } catch (err) {
       console.error("Failed to fetch progress:", err);
+      setError("Network error. Please check your connection.");
     } finally {
       setLoading(false);
     }
@@ -124,6 +130,13 @@ export default function ProgressPage() {
         {loading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : error ? (
+          <div className="text-center py-16 space-y-4">
+            <p className="text-muted-foreground">{error}</p>
+            <Button onClick={fetchProgress} variant="outline">
+              Try Again
+            </Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

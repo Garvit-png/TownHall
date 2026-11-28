@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Users, FileText, CheckCircle, Clock, ChevronUp, Trash2, Eye } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import { cn } from "@/lib/utils";
-import { isAdminEmail } from "@/lib/auth";
 
 const STATUS_OPTIONS = [
   { value: "OPEN", label: "Open" },
@@ -23,6 +22,7 @@ export default function AdminPage() {
   const [concerns, setConcerns] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [updating, setUpdating] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -43,13 +43,18 @@ export default function AdminPage() {
 
   const fetchConcerns = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch(`/api/admin/concerns?status=${selectedStatus}`);
       const data = await res.json();
       if (data.success) {
         setConcerns(data.data);
         setStats(data.stats);
+      } else {
+        setError(data.error || "Failed to load concerns");
       }
+    } catch (err) {
+      setError("Network error. Please check your connection.");
     } finally {
       setLoading(false);
     }
@@ -184,6 +189,13 @@ export default function AdminPage() {
         {loading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : error ? (
+          <div className="text-center py-16 space-y-4">
+            <p className="text-muted-foreground">{error}</p>
+            <Button onClick={fetchConcerns} variant="outline">
+              Try Again
+            </Button>
           </div>
         ) : concerns.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
