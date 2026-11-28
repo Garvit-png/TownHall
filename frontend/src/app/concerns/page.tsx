@@ -73,6 +73,7 @@ export default function ConcernsPage() {
       if (data.success) {
         setConcerns(data.data);
         setTotalPages(data.pagination?.totalPages || 1);
+        console.log('Pagination:', data.pagination); // Debug
       }
     } catch (err) {
       console.error("Failed to fetch concerns:", err);
@@ -214,9 +215,9 @@ export default function ConcernsPage() {
             <p className="text-sm text-muted-foreground mb-2">
               All concerns <span className="text-foreground font-medium">({concerns.length} showing)</span>
             </p>
-            {totalPages > 1 && (
+            {totalPages > 0 && (
               <p className="text-xs text-muted-foreground">
-                Page {currentPage} of {totalPages}
+                Page {currentPage} of {totalPages} {totalPages > 1 && '(pagination active)'}
               </p>
             )}
           </div>
