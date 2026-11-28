@@ -1,5 +1,5 @@
-import { NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
+import NextAuth from "next-auth";
+import Google from "next-auth/providers/google";
 
 // Get allowed email domains from environment
 const getAllowedDomains = (): string[] => {
@@ -18,61 +18,48 @@ const isEmailAllowed = (email: string): boolean => {
   const allowedDomains = getAllowedDomains();
   return allowedDomains.some((domain) => {
     if (domain.startsWith(".")) {
-      // Subdomain wildcard: .rishihood.edu.in matches abc.rishihood.edu.in
       return email.endsWith(domain);
     }
-    // Exact domain match
     const emailDomain = email.split("@")[1];
     return emailDomain === domain;
   });
 };
 
-// Check if email is admin
 const isAdminEmail = (email: string): boolean => {
-  const adminEmails = getAdminEmails();
-  return adminEmails.includes(email);
+  return getAdminEmails().includes(email);
 };
 
-export const authOptions: NextAuthOptions = {
+export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
-    GoogleProvider({
+    Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
   callbacks: {
-    async signIn({ user, account, profile }) {
-      // Check if email is allowed
+    async signIn({ user }) {
       if (!user.email || !isEmailAllowed(user.email)) {
-        console.log(`Sign-in denied for email: ${user.email}`);
-        return false; // Reject sign-in
+        return false;
       }
-
-      // If email is allowed, allow sign-in
       return true;
     },
     async session({ session, token }) {
-      // Add user info to session
-      if (session.user && token) {
-        session.user.id = token.sub!;
-        session.user.role = token.email && isAdminEmail(token.email) ? "ADMIN" : "STUDENT";
+      if (session.user && token?.sub) {
+        session.user.id = token.sub;
+        session.user.role = token.email && isAdminEmail(token.email as string) ? "ADMIN" : "STUDENT";
       }
       return session;
     },
-    async jwt({ token, user, account }) {
-      if (user) {
-        token.id = user.id;
-        token.role = user.email && isAdminEmail(user.email) ? "ADMIN" : "STUDENT";
+    async jwt({ token, user }) {
+      if (user?.email) {
+        token.role = isAdminEmail(user.email) ? "ADMIN" : "STUDENT";
       }
       return token;
     },
   },
-  session: {
-    strategy: "jwt",
-  },
+  session: { strategy: "jwt" },
   pages: {
     signIn: "/",
     error: "/",
   },
-  secret: process.env.NEXTAUTH_SECRET,
-};
+});

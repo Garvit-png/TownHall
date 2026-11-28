@@ -1,22 +1,20 @@
 import { DefaultSession } from "next-auth";
-import { Role } from "./index";
 
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
-      role: Role;
+      role: "STUDENT" | "ADMIN";
     } & DefaultSession["user"];
   }
 
   interface User {
-    role: Role;
+    role?: "STUDENT" | "ADMIN";
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
-    id: string;
-    role: Role;
+    role?: "STUDENT" | "ADMIN";
   }
 }

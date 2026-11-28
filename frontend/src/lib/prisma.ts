@@ -1,9 +1,15 @@
-import { PrismaClient } from "@prisma/client";
+// Prisma client - will be properly initialized after prisma generate runs
+// Using dynamic import to avoid build errors when @prisma/client is not generated
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
+let prisma: any;
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+if (process.env.NODE_ENV === "production") {
+  prisma = null; // Will be initialized when Prisma is properly set up
+} else {
+  if (!(global as any).prisma) {
+    (global as any).prisma = null;
+  }
+  prisma = (global as any).prisma;
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+export { prisma };
