@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     } else {
       // Vote
       await db.query(
-        `INSERT INTO votes (user_email, concern_id) VALUES ($1, $2)`,
+        `INSERT INTO votes (id, user_email, concern_id) VALUES (gen_random_uuid()::TEXT, $1, $2)`,
         [userEmail, concernId]
       );
       const updated = await db.query(

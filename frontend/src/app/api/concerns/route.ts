@@ -103,8 +103,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Please select a category." }, { status: 400 });
 
     const result = await db.query(
-      `INSERT INTO concerns (title, description, category, author_email, status, vote_count, comment_count)
-       VALUES ($1, $2, $3, $4, 'OPEN', 0, 0)
+      `INSERT INTO concerns (id, title, description, category, author_email, status, vote_count, comment_count)
+       VALUES (gen_random_uuid()::TEXT, $1, $2, $3, $4, 'OPEN', 0, 0)
        RETURNING *`,
       [title, description, category, userEmail]
     );
@@ -112,6 +112,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, data: result.rows[0] }, { status: 201 });
   } catch (err: any) {
     console.error("POST /api/concerns error:", err);
-    return NextResponse.json({ success: false, error: "Something went wrong." }, { status: 500 });
+    return NextResponse.json({ success: false, error: err.message || "Something went wrong." }, { status: 500 });
   }
 }
