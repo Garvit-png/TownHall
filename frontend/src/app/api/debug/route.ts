@@ -9,7 +9,6 @@ export async function GET() {
   });
 
   try {
-    // Test connection
     const result = await pool.query("SELECT COUNT(*) FROM users");
     const users = await pool.query("SELECT email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 10");
 
