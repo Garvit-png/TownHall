@@ -13,6 +13,9 @@ export async function GET(req: NextRequest) {
   const sort = searchParams.get("sort") || "votes";
   const filter = searchParams.get("filter") || "all";
   const userEmail = searchParams.get("userEmail") || "";
+  const page = parseInt(searchParams.get("page") || "1");
+  const limit = parseInt(searchParams.get("limit") || "15");
+  const offset = (page - 1) * limit;
 
   try {
     let query = `
@@ -58,10 +61,33 @@ export async function GET(req: NextRequest) {
     else if (sort === "comments") query += ` ORDER BY c.comment_count DESC, c.created_at DESC`;
     else query += ` ORDER BY c.vote_count DESC`;
 
+    // Get total count for pagination
+    const countQuery = query.replace(
+      'SELECT c.id, c.title, c.description, c.category, c.status, c.vote_count, c.comment_count, c.proposed_solution, c.created_at, c.updated_at, CASE WHEN v.user_email IS NOT NULL THEN true ELSE false END as has_voted FROM concerns c LEFT JOIN votes v ON v.concern_id = c.id AND v.user_email = $1',
+      'SELECT COUNT(*) FROM concerns c'
+    ).split('ORDER BY')[0];
+    
+    const countResult = await db.query(countQuery, params.slice(0, idx - 1));
+    const totalCount = parseInt(countResult.rows[0].count);
+    const totalPages = Math.ceil(totalCount / limit);
+
+    // Add pagination
+    query += ` LIMIT $${idx} OFFSET $${idx + 1}`;
+    params.push(limit, offset);
+
     const result = await db.query(query, params);
 
     return NextResponse.json(
-      { success: true, data: result.rows },
+      { 
+        success: true, 
+        data: result.rows,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages,
+        }
+      },
       {
         headers: {
           // Cache for 30 seconds on CDN, but always revalidate

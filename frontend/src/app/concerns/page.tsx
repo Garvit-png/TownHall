@@ -41,6 +41,8 @@ const CATEGORIES = [
   { value: "OTHER", label: "Other" },
 ];
 
+const ITEMS_PER_PAGE = 15;
+
 export default function ConcernsPage() {
   const router = useRouter();
   const { data: session } = useSession();
@@ -51,6 +53,8 @@ export default function ConcernsPage() {
   const [concerns, setConcerns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const fetchConcerns = useCallback(async () => {
     setLoading(true);
@@ -61,22 +65,30 @@ export default function ConcernsPage() {
         sort,
         filter,
         userEmail: session?.user?.email || "",
+        page: currentPage.toString(),
+        limit: ITEMS_PER_PAGE.toString(),
       });
       const res = await fetch(`/api/concerns?${params}`);
       const data = await res.json();
       if (data.success) {
         setConcerns(data.data);
+        setTotalPages(data.pagination?.totalPages || 1);
       }
     } catch (err) {
       console.error("Failed to fetch concerns:", err);
     } finally {
       setLoading(false);
     }
-  }, [search, category, sort, filter, session?.user?.email]);
+  }, [search, category, sort, filter, session?.user?.email, currentPage]);
 
   useEffect(() => {
     fetchConcerns();
   }, [fetchConcerns]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, category, sort, filter]);
 
   const handleVote = async (id: string) => {
     if (!session) {
@@ -212,9 +224,26 @@ export default function ConcernsPage() {
               <p className="text-sm mt-1">Be the first to post one!</p>
             </div>
           ) : (
-            concerns.map((concern, index) => (
+            concerns.map((concern, index) => {
+              // Calculate global rank based on current page
+              const rank = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
+              
+              return (
               <div key={concern.id} className="border border-border/60 rounded-lg p-5 bg-card hover:border-border transition-colors">
                 <div className="flex gap-4">
+                  {/* Rank Badge */}
+                  <div className="flex flex-col items-center gap-1 shrink-0">
+                    <div className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold",
+                      rank === 1 ? "bg-yellow-500 text-white" :
+                      rank === 2 ? "bg-gray-400 text-white" :
+                      rank === 3 ? "bg-orange-600 text-white" :
+                      "bg-muted text-muted-foreground"
+                    )}>
+                      #{rank}
+                    </div>
+                  </div>
+
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
                     <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
@@ -267,9 +296,64 @@ export default function ConcernsPage() {
                   </div>
                 </div>
               </div>
-            ))
+            );
+            })
           )}
         </div>
+
+        {/* Pagination */}
+        {!loading && concerns.length > 0 && totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-8">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </Button>
+            
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                let pageNum;
+                if (totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (currentPage <= 3) {
+                  pageNum = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  pageNum = totalPages - 4 + i;
+                } else {
+                  pageNum = currentPage - 2 + i;
+                }
+                
+                return (
+                  <Button
+                    key={pageNum}
+                    variant={currentPage === pageNum ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className="w-10"
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </Button>
+            
+            <span className="text-sm text-muted-foreground ml-2">
+              Page {currentPage} of {totalPages}
+            </span>
+          </div>
+        )}
       </main>
     </div>
   );
