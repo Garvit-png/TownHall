@@ -11,7 +11,7 @@ function ErrorContent() {
 
   const errorMessages: Record<string, string> = {
     Configuration: "Server configuration issue. Please contact support.",
-    AccessDenied: "Your email is not allowed. Only Rishihood University emails can sign in.",
+    AccessDenied: "Access denied. Only Rishihood University emails (@rishihood.edu.in) can sign in.",
     Verification: "Sign in link expired. Please try again.",
     OAuthSignin: "Could not start Google sign in. Please try again.",
     OAuthCallback: "Google sign in failed. Please try again.",
