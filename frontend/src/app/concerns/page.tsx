@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/navbar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, ChevronUp, MessageCircle, Plus } from "lucide-react";
+import { Search, ChevronUp, MessageCircle, Plus, Loader2 } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
-import type { Concern, Category, SortOption, FilterOption } from "@/types";
+import type { SortOption, FilterOption } from "@/types";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { useSession, signIn } from "next-auth/react";
 
-// Mock data for now
-const MOCK_CONCERNS: Concern[] = [
+const MOCK_CONCERNS = [
   {
     id: "1",
     title: "Campus should be 24x7",
@@ -22,12 +22,9 @@ const MOCK_CONCERNS: Concern[] = [
     status: "OPEN",
     voteCount: 575,
     commentCount: 12,
-    authorId: "user1",
     proposedSolution: "24x7 campus with genuine regulations.",
-    resolvedAt: null,
     createdAt: new Date("2024-11-01"),
-    updatedAt: new Date("2024-11-01"),
-    hasVoted: true,
+    hasVoted: false,
   },
   {
     id: "2",
@@ -37,11 +34,8 @@ const MOCK_CONCERNS: Concern[] = [
     status: "UNDER_REVIEW",
     voteCount: 432,
     commentCount: 8,
-    authorId: "user2",
     proposedSolution: null,
-    resolvedAt: null,
     createdAt: new Date("2024-11-05"),
-    updatedAt: new Date("2024-11-05"),
     hasVoted: false,
   },
   {
@@ -52,11 +46,8 @@ const MOCK_CONCERNS: Concern[] = [
     status: "IN_PROGRESS",
     voteCount: 310,
     commentCount: 5,
-    authorId: "user3",
     proposedSolution: "Extend library hours to 12 AM on weekdays.",
-    resolvedAt: null,
     createdAt: new Date("2024-11-10"),
-    updatedAt: new Date("2024-11-10"),
     hasVoted: false,
   },
   {
@@ -67,11 +58,8 @@ const MOCK_CONCERNS: Concern[] = [
     status: "OPEN",
     voteCount: 289,
     commentCount: 20,
-    authorId: "user4",
     proposedSolution: null,
-    resolvedAt: null,
     createdAt: new Date("2024-11-12"),
-    updatedAt: new Date("2024-11-12"),
     hasVoted: false,
   },
   {
@@ -82,11 +70,8 @@ const MOCK_CONCERNS: Concern[] = [
     status: "OPEN",
     voteCount: 198,
     commentCount: 3,
-    authorId: "user5",
     proposedSolution: null,
-    resolvedAt: null,
     createdAt: new Date("2024-11-15"),
-    updatedAt: new Date("2024-11-15"),
     hasVoted: false,
   },
 ];
@@ -121,14 +106,14 @@ const CATEGORIES = [
 
 export default function ConcernsPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<SortOption>("votes");
   const [filter, setFilter] = useState<FilterOption>("all");
-  const [concerns, setConcerns] = useState<Concern[]>(MOCK_CONCERNS);
-  const [votes, setVotes] = useState<Record<string, boolean>>({});
+  const [concerns, setConcerns] = useState(MOCK_CONCERNS);
+  const [votingId, setVotingId] = useState<string | null>(null);
 
-  // Filter and sort concerns
   const filtered = concerns
     .filter((c) => {
       const matchSearch =
@@ -151,15 +136,20 @@ export default function ConcernsPage() {
       return 0;
     });
 
-  const handleVote = (id: string) => {
-    setVotes((prev) => ({ ...prev, [id]: !prev[id] }));
+  const handleVote = async (id: string) => {
+    if (!session) {
+      signIn("google", { callbackUrl: "/concerns" });
+      return;
+    }
+    setVotingId(id);
     setConcerns((prev) =>
       prev.map((c) =>
         c.id === id
-          ? { ...c, voteCount: votes[id] ? c.voteCount - 1 : c.voteCount + 1, hasVoted: !votes[id] }
+          ? { ...c, voteCount: c.hasVoted ? c.voteCount - 1 : c.voteCount + 1, hasVoted: !c.hasVoted }
           : c
       )
     );
+    setVotingId(null);
   };
 
   const timeAgo = (date: Date) => {
@@ -167,7 +157,7 @@ export default function ConcernsPage() {
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     if (days === 0) return "Today";
     if (days === 1) return "Yesterday";
-    return `${days} days ago`;
+    return `${days}d ago`;
   };
 
   return (
@@ -186,7 +176,7 @@ export default function ConcernsPage() {
               </p>
             </div>
             <Button
-              onClick={() => router.push("/concerns/new")}
+              onClick={() => session ? router.push("/concerns/new") : signIn("google", { callbackUrl: "/concerns/new" })}
               className="shrink-0 hidden sm:flex"
             >
               <Plus className="h-4 w-4 mr-1" />
@@ -194,6 +184,18 @@ export default function ConcernsPage() {
             </Button>
           </div>
         </div>
+
+        {/* Guest banner */}
+        {!session && (
+          <div className="mb-6 rounded-md border border-border/60 bg-muted/30 px-4 py-3 flex items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              Sign in to post concerns and vote.
+            </p>
+            <Button size="sm" onClick={() => signIn("google", { callbackUrl: "/concerns" })}>
+              Sign In
+            </Button>
+          </div>
+        )}
 
         {/* Search & Filters */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
@@ -206,7 +208,6 @@ export default function ConcernsPage() {
               className="pl-9"
             />
           </div>
-
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -216,7 +217,6 @@ export default function ConcernsPage() {
               <option key={c.value} value={c.value}>{c.label}</option>
             ))}
           </select>
-
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortOption)}
@@ -226,7 +226,6 @@ export default function ConcernsPage() {
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
           </select>
-
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as FilterOption)}
@@ -240,7 +239,7 @@ export default function ConcernsPage() {
 
         {/* Mobile Post Button */}
         <Button
-          onClick={() => router.push("/concerns/new")}
+          onClick={() => session ? router.push("/concerns/new") : signIn("google", { callbackUrl: "/concerns/new" })}
           className="w-full mb-6 sm:hidden"
         >
           <Plus className="h-4 w-4 mr-1" />
@@ -249,11 +248,9 @@ export default function ConcernsPage() {
 
         {/* Concerns List */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-lg font-light text-muted-foreground">
-              All concerns <span className="text-foreground">({filtered.length})</span>
-            </h2>
-          </div>
+          <p className="text-sm text-muted-foreground mb-2">
+            All concerns <span className="text-foreground font-medium">({filtered.length})</span>
+          </p>
 
           {filtered.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">
@@ -268,29 +265,24 @@ export default function ConcernsPage() {
               >
                 <div className="flex gap-4">
                   {/* Vote Button */}
-                  <div className="flex flex-col items-center gap-1 shrink-0 pt-0.5">
+                  <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
                     <button
                       onClick={() => handleVote(concern.id)}
-                      className={cn(
-                        "flex flex-col items-center gap-0.5 group",
-                      )}
+                      disabled={votingId === concern.id}
+                      className="flex flex-col items-center gap-0.5 group"
                     >
-                      <ChevronUp
-                        className={cn(
+                      {votingId === concern.id ? (
+                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                      ) : (
+                        <ChevronUp className={cn(
                           "h-5 w-5 transition-colors",
-                          concern.hasVoted || votes[concern.id]
-                            ? "text-primary"
-                            : "text-muted-foreground group-hover:text-foreground"
-                        )}
-                      />
-                      <span
-                        className={cn(
-                          "text-sm font-medium tabular-nums",
-                          concern.hasVoted || votes[concern.id]
-                            ? "text-primary"
-                            : "text-muted-foreground"
-                        )}
-                      >
+                          concern.hasVoted ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                        )} />
+                      )}
+                      <span className={cn(
+                        "text-sm font-medium tabular-nums",
+                        concern.hasVoted ? "text-primary" : "text-muted-foreground"
+                      )}>
                         {concern.voteCount}
                       </span>
                     </button>
@@ -298,25 +290,18 @@ export default function ConcernsPage() {
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 flex-wrap">
+                    <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-muted-foreground font-medium">
-                          ISSUE #{String(index + 1).padStart(2, "0")}
-                        </span>
-                        <Badge
-                          variant="outline"
-                          className={cn("text-xs", STATUS_COLORS[concern.status])}
-                        >
+                        <span className="text-xs text-muted-foreground">ISSUE #{String(index + 1).padStart(2, "0")}</span>
+                        <Badge variant="outline" className={cn("text-xs border-0", STATUS_COLORS[concern.status])}>
                           {STATUS_LABELS[concern.status]}
                         </Badge>
                       </div>
-                      <span className="text-xs text-muted-foreground">
-                        {timeAgo(concern.createdAt)}
-                      </span>
+                      <span className="text-xs text-muted-foreground">{timeAgo(concern.createdAt)}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-base font-medium mt-1 hover:text-primary transition-colors cursor-pointer">
+                      <h3 className="text-base font-medium hover:text-primary transition-colors cursor-pointer">
                         {concern.title}
                       </h3>
                     </Link>
@@ -333,9 +318,7 @@ export default function ConcernsPage() {
                         <MessageCircle className="h-3.5 w-3.5" />
                         {concern.commentCount}
                       </div>
-                      <span className="text-xs text-muted-foreground italic">
-                        Student posts stay anonymous
-                      </span>
+                      <span className="text-xs text-muted-foreground italic">Anonymous</span>
                     </div>
                   </div>
                 </div>
