@@ -30,7 +30,6 @@ export default function NewConcernPage() {
   const [proposedSolution, setProposedSolution] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
 
   const isValid = title.length >= 10 && description.length >= 20 && category !== "";
 
@@ -39,15 +38,8 @@ export default function NewConcernPage() {
     if (!isValid) return;
 
     setLoading(true);
-    setSuccess(true);
     setError("");
 
-    // Show success state for half a second, then redirect
-    setTimeout(() => {
-      router.push("/concerns?posted=true");
-    }, 500);
-
-    // Continue posting in background
     try {
       const res = await fetch("/api/concerns", {
         method: "POST",
@@ -58,13 +50,15 @@ export default function NewConcernPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        // If fails, go back to form with error
-        router.push(`/concerns/new?error=${encodeURIComponent(data.error || "Something went wrong")}`);
+        setError(data.error || "Something went wrong. Please try again.");
         return;
       }
+
+      router.push("/concerns");
     } catch (err) {
-      // If fails, go back to form with error
-      router.push("/concerns/new?error=Something went wrong. Please try again.");
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -197,7 +191,6 @@ export default function NewConcernPage() {
               variant="outline"
               onClick={() => router.back()}
               className="flex-1"
-              disabled={loading}
             >
               Cancel
             </Button>
@@ -206,7 +199,7 @@ export default function NewConcernPage() {
               disabled={!isValid || loading}
               className="flex-1"
             >
-              {success ? "✓ Posted!" : loading ? "Posting..." : "Post Concern"}
+              {loading ? "Posting..." : "Post Concern"}
             </Button>
           </div>
         </form>

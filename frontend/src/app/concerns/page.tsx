@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/navbar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, ChevronUp, MessageCircle, Plus, Loader2, CheckCircle2, X } from "lucide-react";
+import { Search, ChevronUp, MessageCircle, Plus, Loader2 } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import type { SortOption, FilterOption } from "@/types";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 
 const SORT_OPTIONS = [
@@ -41,37 +41,6 @@ const CATEGORIES = [
   { value: "OTHER", label: "Other" },
 ];
 
-function SuccessBanner({ onClose }: { onClose: () => void }) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    if (searchParams.get("posted") === "true") {
-      setShow(true);
-      // Remove query param from URL
-      router.replace("/concerns", { scroll: false });
-      // Auto-hide after 5 seconds
-      setTimeout(() => setShow(false), 5000);
-    }
-  }, [searchParams, router]);
-
-  if (!show) return null;
-
-  return (
-    <div className="mb-6 rounded-md border border-green-500/40 bg-green-500/10 px-4 py-3 flex items-center justify-between gap-4 animate-in slide-in-from-top-2">
-      <div className="flex items-center gap-2">
-        <CheckCircle2 className="h-5 w-5 text-green-600" />
-        <p className="text-sm text-green-700 dark:text-green-400 font-medium">Your concern has been posted successfully!</p>
-      </div>
-      <button onClick={() => { setShow(false); onClose(); }} className="text-green-600 hover:text-green-700">
-        <X className="h-4 w-4" />
-      </button>
-    </div>
-  );
-}
-
-
 export default function ConcernsPage() {
   const router = useRouter();
   const { data: session } = useSession();
@@ -81,6 +50,7 @@ export default function ConcernsPage() {
   const [filter, setFilter] = useState<FilterOption>("all");
   const [concerns, setConcerns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [votingId, setVotingId] = useState<string | null>(null);
 
   const fetchConcerns = useCallback(async () => {
     setLoading(true);
@@ -113,8 +83,9 @@ export default function ConcernsPage() {
       signIn("google", { callbackUrl: "/concerns" });
       return;
     }
+    setVotingId(id);
 
-    // Instant optimistic update - no loading state needed
+    // Optimistic update
     setConcerns((prev) =>
       prev.map((c) =>
         c.id === id
@@ -123,7 +94,6 @@ export default function ConcernsPage() {
       )
     );
 
-    // Background API call
     try {
       const res = await fetch("/api/votes", {
         method: "POST",
@@ -132,31 +102,17 @@ export default function ConcernsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        // Sync with server response
         setConcerns((prev) =>
           prev.map((c) =>
             c.id === id ? { ...c, vote_count: data.voteCount, has_voted: data.hasVoted } : c
           )
         );
-      } else {
-        // Revert on error
-        setConcerns((prev) =>
-          prev.map((c) =>
-            c.id === id
-              ? { ...c, vote_count: c.has_voted ? c.vote_count + 1 : c.vote_count - 1, has_voted: !c.has_voted }
-              : c
-          )
-        );
       }
     } catch {
-      // Revert on error
-      setConcerns((prev) =>
-        prev.map((c) =>
-          c.id === id
-            ? { ...c, vote_count: c.has_voted ? c.vote_count + 1 : c.vote_count - 1, has_voted: !c.has_voted }
-            : c
-        )
-      );
+      // Revert optimistic update on error
+      fetchConcerns();
+    } finally {
+      setVotingId(null);
     }
   };
 
@@ -205,11 +161,6 @@ export default function ConcernsPage() {
             </Button>
           </div>
         )}
-
-        {/* Success banner */}
-        <Suspense fallback={null}>
-          <SuccessBanner onClose={() => {}} />
-        </Suspense>
 
         {/* Search & Filters */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
@@ -266,11 +217,15 @@ export default function ConcernsPage() {
                 <div className="flex gap-4">
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
-                    <button onClick={() => handleVote(concern.id)}
+                    <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
                       className="flex flex-col items-center gap-0.5 group">
-                      <ChevronUp className={cn("h-5 w-5 transition-colors",
-                        concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                      <span className={cn("text-sm font-medium tabular-nums transition-colors",
+                      {votingId === concern.id ? (
+                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                      ) : (
+                        <ChevronUp className={cn("h-5 w-5 transition-colors",
+                          concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+                      )}
+                      <span className={cn("text-sm font-medium tabular-nums",
                         concern.has_voted ? "text-primary" : "text-muted-foreground")}>
                         {concern.vote_count}
                       </span>
