@@ -13,69 +13,6 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 
-const MOCK_CONCERNS = [
-  {
-    id: "1",
-    title: "Campus should be 24x7",
-    description: "24x7 campus can help learners in accessing amenities of university and help students do productive work, network, meet together.",
-    category: "ADMINISTRATION",
-    status: "OPEN",
-    voteCount: 575,
-    commentCount: 12,
-    proposedSolution: "24x7 campus with genuine regulations.",
-    createdAt: new Date("2024-11-01"),
-    hasVoted: false,
-  },
-  {
-    id: "2",
-    title: "Better food quality in mess",
-    description: "The mess food quality has degraded significantly. Students are falling sick frequently.",
-    category: "FOOD",
-    status: "UNDER_REVIEW",
-    voteCount: 432,
-    commentCount: 8,
-    proposedSolution: null,
-    createdAt: new Date("2024-11-05"),
-    hasVoted: false,
-  },
-  {
-    id: "3",
-    title: "Library should stay open till midnight",
-    description: "Many students need access to library resources during late night study sessions.",
-    category: "LIBRARY",
-    status: "IN_PROGRESS",
-    voteCount: 310,
-    commentCount: 5,
-    proposedSolution: "Extend library hours to 12 AM on weekdays.",
-    createdAt: new Date("2024-11-10"),
-    hasVoted: false,
-  },
-  {
-    id: "4",
-    title: "Faster WiFi on campus",
-    description: "Internet speeds are extremely slow during peak hours making it impossible to attend online classes.",
-    category: "INFRASTRUCTURE",
-    status: "OPEN",
-    voteCount: 289,
-    commentCount: 20,
-    proposedSolution: null,
-    createdAt: new Date("2024-11-12"),
-    hasVoted: false,
-  },
-  {
-    id: "5",
-    title: "More sports equipment needed",
-    description: "The sports complex lacks proper equipment. Students have to wait for long hours to use basic equipment.",
-    category: "SPORTS",
-    status: "OPEN",
-    voteCount: 198,
-    commentCount: 3,
-    proposedSolution: null,
-    createdAt: new Date("2024-11-15"),
-    hasVoted: false,
-  },
-];
-
 const SORT_OPTIONS = [
   { value: "votes", label: "Most Votes" },
   { value: "recent", label: "Recent" },
@@ -111,30 +48,35 @@ export default function ConcernsPage() {
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<SortOption>("votes");
   const [filter, setFilter] = useState<FilterOption>("all");
-  const [concerns, setConcerns] = useState(MOCK_CONCERNS);
+  const [concerns, setConcerns] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
 
-  const filtered = concerns
-    .filter((c) => {
-      const matchSearch =
-        search === "" ||
-        c.title.toLowerCase().includes(search.toLowerCase()) ||
-        c.description.toLowerCase().includes(search.toLowerCase());
-      const matchCategory = category === "all" || c.category === category;
-      const matchFilter =
-        filter === "all" ||
-        (filter === "resolved" && c.status === "RESOLVED") ||
-        (filter === "pending" && c.status === "OPEN") ||
-        (filter === "trending" && c.voteCount > 200);
-      return matchSearch && matchCategory && matchFilter;
-    })
-    .sort((a, b) => {
-      if (sort === "votes") return b.voteCount - a.voteCount;
-      if (sort === "recent") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      if (sort === "oldest") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      if (sort === "comments") return b.commentCount - a.commentCount;
-      return 0;
-    });
+  const fetchConcerns = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        search,
+        category,
+        sort,
+        filter,
+        userEmail: session?.user?.email || "",
+      });
+      const res = await fetch(`/api/concerns?${params}`);
+      const data = await res.json();
+      if (data.success) {
+        setConcerns(data.data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch concerns:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, category, sort, filter, session?.user?.email]);
+
+  useEffect(() => {
+    fetchConcerns();
+  }, [fetchConcerns]);
 
   const handleVote = async (id: string) => {
     if (!session) {
@@ -142,20 +84,45 @@ export default function ConcernsPage() {
       return;
     }
     setVotingId(id);
+
+    // Optimistic update
     setConcerns((prev) =>
       prev.map((c) =>
         c.id === id
-          ? { ...c, voteCount: c.hasVoted ? c.voteCount - 1 : c.voteCount + 1, hasVoted: !c.hasVoted }
+          ? { ...c, vote_count: c.has_voted ? c.vote_count - 1 : c.vote_count + 1, has_voted: !c.has_voted }
           : c
       )
     );
-    setVotingId(null);
+
+    try {
+      const res = await fetch("/api/votes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ concernId: id }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setConcerns((prev) =>
+          prev.map((c) =>
+            c.id === id ? { ...c, vote_count: data.voteCount, has_voted: data.hasVoted } : c
+          )
+        );
+      }
+    } catch {
+      // Revert optimistic update on error
+      fetchConcerns();
+    } finally {
+      setVotingId(null);
+    }
   };
 
-  const timeAgo = (date: Date) => {
-    const diff = Date.now() - new Date(date).getTime();
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days === 0) return "Today";
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const mins = Math.floor(diff / (1000 * 60));
+    if (mins < 60) return `${mins}m ago`;
+    if (hours < 24) return `${hours}h ago`;
     if (days === 1) return "Yesterday";
     return `${days}d ago`;
   };
@@ -188,9 +155,7 @@ export default function ConcernsPage() {
         {/* Guest banner */}
         {!session && (
           <div className="mb-6 rounded-md border border-border/60 bg-muted/30 px-4 py-3 flex items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
-              Sign in to post concerns and vote.
-            </p>
+            <p className="text-sm text-muted-foreground">Sign in to post concerns and vote.</p>
             <Button size="sm" onClick={() => signIn("google", { callbackUrl: "/concerns" })}>
               Sign In
             </Button>
@@ -208,32 +173,17 @@ export default function ConcernsPage() {
               className="pl-9"
             />
           </div>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
+          <select value={category} onChange={(e) => setCategory(e.target.value)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortOption)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortOption)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            {SORT_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as FilterOption)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {FILTER_OPTIONS.map((f) => (
-              <option key={f.value} value={f.value}>{f.label}</option>
-            ))}
+          <select value={filter} onChange={(e) => setFilter(e.target.value as FilterOption)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            {FILTER_OPTIONS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
           </select>
         </div>
 
@@ -249,41 +199,35 @@ export default function ConcernsPage() {
         {/* Concerns List */}
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground mb-2">
-            All concerns <span className="text-foreground font-medium">({filtered.length})</span>
+            All concerns <span className="text-foreground font-medium">({concerns.length})</span>
           </p>
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : concerns.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">
               <p className="text-lg font-light">No concerns found</p>
-              <p className="text-sm mt-1">Try a different search or filter</p>
+              <p className="text-sm mt-1">Be the first to post one!</p>
             </div>
           ) : (
-            filtered.map((concern, index) => (
-              <div
-                key={concern.id}
-                className="border border-border/60 rounded-lg p-5 bg-card hover:border-border transition-colors"
-              >
+            concerns.map((concern, index) => (
+              <div key={concern.id} className="border border-border/60 rounded-lg p-5 bg-card hover:border-border transition-colors">
                 <div className="flex gap-4">
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
-                    <button
-                      onClick={() => handleVote(concern.id)}
-                      disabled={votingId === concern.id}
-                      className="flex flex-col items-center gap-0.5 group"
-                    >
+                    <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
+                      className="flex flex-col items-center gap-0.5 group">
                       {votingId === concern.id ? (
                         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                       ) : (
-                        <ChevronUp className={cn(
-                          "h-5 w-5 transition-colors",
-                          concern.hasVoted ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                        )} />
+                        <ChevronUp className={cn("h-5 w-5 transition-colors",
+                          concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
                       )}
-                      <span className={cn(
-                        "text-sm font-medium tabular-nums",
-                        concern.hasVoted ? "text-primary" : "text-muted-foreground"
-                      )}>
-                        {concern.voteCount}
+                      <span className={cn("text-sm font-medium tabular-nums",
+                        concern.has_voted ? "text-primary" : "text-muted-foreground")}>
+                        {concern.vote_count}
                       </span>
                     </button>
                   </div>
@@ -297,7 +241,7 @@ export default function ConcernsPage() {
                           {STATUS_LABELS[concern.status]}
                         </Badge>
                       </div>
-                      <span className="text-xs text-muted-foreground/60">{timeAgo(concern.createdAt)}</span>
+                      <span className="text-xs text-muted-foreground/60">{timeAgo(concern.created_at)}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
@@ -316,7 +260,7 @@ export default function ConcernsPage() {
                       </Badge>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground/70">
                         <MessageCircle className="h-3.5 w-3.5" />
-                        <span>{concern.commentCount} comments</span>
+                        <span>{concern.comment_count} comments</span>
                       </div>
                       <span className="text-xs text-muted-foreground/50 italic ml-auto">Anonymous</span>
                     </div>
