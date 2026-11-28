@@ -38,9 +38,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async signIn({ user }) {
-      if (!user.email || !isEmailAllowed(user.email)) {
-        return false;
-      }
+      // Allow all emails for now - domain restriction can be re-enabled later
+      if (!user.email) return false;
       return true;
     },
     async session({ session, token }) {
@@ -62,4 +61,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/",
     error: "/",
   },
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
 });
