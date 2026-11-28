@@ -7,10 +7,6 @@ declare module "next-auth" {
       role: "STUDENT" | "ADMIN";
     } & DefaultSession["user"];
   }
-
-  interface User {
-    role?: "STUDENT" | "ADMIN";
-  }
 }
 
 declare module "next-auth/jwt" {
