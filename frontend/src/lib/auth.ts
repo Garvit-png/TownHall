@@ -3,8 +3,9 @@ import GoogleProvider from "next-auth/providers/google";
 import { Pool } from "pg";
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
+  max: 1,
 });
 
 const getAllowedDomains = (): string[] => {

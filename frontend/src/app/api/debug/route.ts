@@ -1,15 +1,33 @@
 import { NextResponse } from "next/server";
+import { Pool } from "pg";
 
 export async function GET() {
-  // Only show in development
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json({ error: "Not available in production" }, { status: 403 });
-  }
-
-  return NextResponse.json({
-    NEXTAUTH_URL: process.env.NEXTAUTH_URL || "MISSING",
-    NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ? "SET" : "MISSING",
-    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ? "SET" : "MISSING",
-    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ? "SET" : "MISSING",
+  const pool = new Pool({
+    connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+    max: 1,
   });
+
+  try {
+    // Test connection
+    const result = await pool.query("SELECT COUNT(*) FROM users");
+    const users = await pool.query("SELECT email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 10");
+
+    return NextResponse.json({
+      status: "connected",
+      userCount: result.rows[0].count,
+      users: users.rows,
+      DATABASE_URL: process.env.DATABASE_URL ? "SET" : "MISSING",
+      DIRECT_URL: process.env.DIRECT_URL ? "SET" : "MISSING",
+    });
+  } catch (err: any) {
+    return NextResponse.json({
+      status: "error",
+      error: err.message,
+      DATABASE_URL: process.env.DATABASE_URL ? "SET" : "MISSING",
+      DIRECT_URL: process.env.DIRECT_URL ? "SET" : "MISSING",
+    });
+  } finally {
+    await pool.end();
+  }
 }
