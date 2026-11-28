@@ -2,741 +2,256 @@
 
 ## Progress Tracker
 - **Total Checkpoints**: 50
-- **Completed**: 30
+- **Completed**: 36
 - **In Progress**: 0
-- **Remaining**: 20
-- **Overall Progress**: 60%
+- **Remaining**: 14
+- **Overall Progress**: 72%
+
+**Last Updated**: 2024-11-28
 
 ---
 
-## 🎯 Checkpoint Categories
+## ✅ COMPLETED (36/50)
 
-### 1️⃣ Project Setup & Configuration (8 checkpoints)
-### 2️⃣ Database & Backend (10 checkpoints)
-### 3️⃣ Authentication System (6 checkpoints)
-### 4️⃣ Landing & Home Page (5 checkpoints)
-### 5️⃣ Concerns Management (10 checkpoints)
-### 6️⃣ Voting System (4 checkpoints)
-### 7️⃣ Admin Portal (5 checkpoints)
-### 8️⃣ Testing & Deployment (2 checkpoints)
+### 1️⃣ PROJECT SETUP & CONFIGURATION
+
+| CP | Task | Status |
+|----|------|--------|
+| CP-001 | Project structure, Next.js, TailwindCSS, theme system | ✅ Done |
+| CP-002 | Environment variables (.env.local, Vercel, .npmrc) | ✅ Done |
+| CP-003 | UI components: Button, Input, Badge | ✅ Done |
+| CP-004 | Navbar, Footer, Empty state, Search bar | ✅ Done |
+| CP-005 | Constants, types, utility functions | ✅ Done |
+| CP-006 | TypeScript type definitions (User, Concern, Vote, etc.) | ✅ Done |
+| CP-007 | All packages installed (next-auth, pg, lucide, etc.) | ✅ Done |
+| CP-008 | Dev tools, Prettier config | ✅ Done |
+
+### 2️⃣ DATABASE & BACKEND
+
+| CP | Task | Status |
+|----|------|--------|
+| CP-009 | Supabase PostgreSQL connected | ✅ Done |
+| CP-010 | Users table created in Supabase SQL | ✅ Done |
+| CP-011 | Concerns table created in Supabase SQL | ✅ Done |
+| CP-012 | Votes table with unique constraint | ✅ Done |
+| CP-013 | Comments table created | ✅ Done |
+| CP-015 | Tables live and verified in Supabase | ✅ Done |
+| CP-016 | pg Pool client setup in auth.ts | ✅ Done |
+| CP-018 | API routes: /api/concerns, /api/votes | ✅ Done |
+
+### 3️⃣ AUTHENTICATION SYSTEM
+
+| CP | Task | Status |
+|----|------|--------|
+| CP-019 | NextAuth v4 with Google OAuth | ✅ Done |
+| CP-020 | Domain whitelist (.rishihood.edu.in) | ✅ Done |
+| CP-021 | User auto-saved to DB on sign in | ✅ Done |
+| CP-022 | Admin role via ADMIN_EMAILS env var | ✅ Done |
+| CP-023 | Session management (JWT, useSession) | ✅ Done |
+| CP-024 | Auth UI: avatar, dropdown, sign out, error page | ✅ Done |
+
+### 4️⃣ LANDING & HOME PAGE
+
+| CP | Task | Status |
+|----|------|--------|
+| CP-025 | Landing page with hero, feature cards | ✅ Done |
+| CP-026 | Sign In → Google OAuth → /concerns redirect | ✅ Done |
+| CP-027 | Go to TownHall → read-only browse | ✅ Done |
+| CP-028 | Navbar with logo, links, theme toggle, auth state | ✅ Done |
+| CP-029 | Footer | ✅ Done |
+
+### 5️⃣ CONCERNS MANAGEMENT
+
+| CP | Task | Status |
+|----|------|--------|
+| CP-030 | Concerns feed page (/concerns) | ✅ Done |
+| CP-031 | Search (real-time, title + description) | ✅ Done |
+| CP-032 | Category filter dropdown | ✅ Done |
+| CP-033 | Sort: Most Votes, Recent, Oldest, Comments | ✅ Done |
+| CP-035 | Post concern form with validation | ✅ Done |
+| CP-036 | POST /api/concerns with 4hr rate limit | ✅ Done |
+| CP-037 | Concern detail page (/concerns/[id]) | ✅ Done |
+| CP-038 | Concern card with styled title, description, footer | ✅ Done |
+
+### 6️⃣ VOTING SYSTEM
+
+| CP | Task | Status |
+|----|------|--------|
+| CP-040 | Vote button with optimistic UI | ✅ Done |
+| CP-041 | POST /api/votes with toggle | ✅ Done |
+| CP-042 | Vote rate limit: 50/hour | ✅ Done |
 
 ---
 
-## 1️⃣ PROJECT SETUP & CONFIGURATION
+## ⏳ PENDING (14/50)
 
-### CP-001: Project Structure Setup
-- [x] ✅ Next.js project initialized
-- [x] ✅ TailwindCSS configured
-- [x] ✅ Theme system implemented (day/night mode)
-- [x] TypeScript configuration done
-- [x] Folder structure created (`/app`, `/components`, `/lib`, `/types`, `/hooks`, `/context`, `/constants`)
-- [x] ESLint & Prettier setup
-- [x] Git repository initialized
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-**Completed Time**: 30 minutes
+### 🔴 HIGH PRIORITY
 
 ---
 
-### CP-002: Environment & Config Files
-- [x] `.env.local` created with all required variables
-- [x] `.env.example` created as template
-- [x] `next.config.ts` updated with security headers
-- [x] API route protection middleware setup
-- [x] CORS configuration done
+#### CP-034: Connect Concerns to Real Database
+- [ ] POST /api/concerns saves to Supabase `concerns` table
+- [ ] GET /api/concerns fetches from Supabase (not mock data)
+- [ ] Concern feed shows real data
+- [ ] Search/filter/sort works on real data
 
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-**Completed Time**: 15 minutes
-
----
-
-### CP-003: UI Component Library Setup
-- [x] shadcn/ui components installed
-- [x] Button component added
-- [x] Input component added
-- [x] Card component added
-- [x] Badge component added
-- [x] Toast/Alert component added
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-004: Custom UI Components
-- [x] Navbar component created
-- [x] Footer component created
-- [x] Loading spinner component
-- [x] Empty state component
-- [x] Search bar component
-
-**Status**: ✅ COMPLETED
-**Priority**: 🟡 Medium
-
----
-
-### CP-005: Utilities & Helpers
-- [ ] API client helper functions
-- [ ] Date formatting utilities
-- [ ] String validation helpers
-- [ ] Error handling utilities
-- [ ] Rate limit helper functions
-- [ ] Constants file created
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
+**Why pending**: Abhi mock data use ho rahi hai concerns feed mein
 **Estimated Time**: 2 hours
 
 ---
 
-### CP-006: Type Definitions
-- [ ] User type definitions
-- [ ] Concern type definitions
-- [ ] Vote type definitions
-- [ ] Comment type definitions
-- [ ] API response types
-- [ ] Form validation schemas (Zod)
+#### CP-043: Connect Votes to Real Database
+- [ ] POST /api/votes saves to Supabase `votes` table
+- [ ] Vote count updates in `concerns` table
+- [ ] User's voted state persists on refresh
+- [ ] Concern re-ranks after vote
 
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
+**Why pending**: Abhi in-memory votes hain, refresh pe reset ho jaate hain
 **Estimated Time**: 2 hours
 
 ---
 
-### CP-007: Package Dependencies
-- [ ] NextAuth.js installed
-- [ ] Prisma ORM installed
-- [ ] React Hook Form installed
-- [ ] Zod validation installed
-- [ ] Axios/Fetch client setup
-- [ ] Lucide React icons installed
-- [ ] Date-fns or Day.js installed
+#### CP-044: Admin Portal - Dashboard
+- [ ] `/admin` route (admin-only)
+- [ ] Stats: Total concerns, Resolved, Pending, Students
+- [ ] All concerns list with author email visible
+- [ ] Status update per concern
 
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 1 hour
+**Why pending**: Admin portal abhi exist nahi karta
+**Estimated Time**: 4 hours
 
 ---
 
-### CP-008: Development Tools
-- [ ] Database GUI client setup (Prisma Studio)
-- [ ] API testing setup (Postman/Thunder Client)
-- [ ] Git hooks configured (Husky)
-- [ ] Code formatting on save enabled
-- [ ] Dev server scripts configured
+#### CP-045: Admin - Identity Disclosure
+- [ ] Admin can see real email of concern poster
+- [ ] "View Identity" button on concern card (admin only)
+- [ ] GET /api/admin/concerns/[id]/identity endpoint
+- [ ] Audit log when identity viewed
 
-**Status**: ⏳ Not Started
-**Priority**: 🟢 Low
-**Estimated Time**: 1 hour
-
----
-
-## 2️⃣ DATABASE & BACKEND
-
-### CP-009: Database Connection
-- [ ] PostgreSQL database created (Supabase/Railway)
-- [ ] Prisma initialized
-- [ ] Database connection string configured
-- [ ] Connection tested successfully
-- [ ] `.env` variables secured
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 1 hour
-
----
-
-### CP-010: Prisma Schema - User Model
-- [ ] User model defined
-- [ ] Fields: id, email, name, image, role
-- [ ] Enum: Role (STUDENT, ADMIN)
-- [ ] Timestamps added
-- [ ] Indexes created on email
-- [ ] Relations defined
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 30 minutes
-
----
-
-### CP-011: Prisma Schema - Concern Model
-- [ ] Concern model defined
-- [ ] Fields: id, title, description, category, status, voteCount
-- [ ] Enum: Category (10+ categories)
-- [ ] Enum: Status (OPEN, UNDER_REVIEW, etc.)
-- [ ] Author relation (userId)
-- [ ] Indexes on category, voteCount, createdAt
-- [ ] Cascade delete configured
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 1 hour
-
----
-
-### CP-012: Prisma Schema - Vote Model
-- [ ] Vote model defined
-- [ ] Fields: id, userId, concernId
-- [ ] Unique constraint on (userId, concernId)
-- [ ] Relations to User and Concern
-- [ ] Index on concernId
-- [ ] Cascade delete configured
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 30 minutes
-
----
-
-### CP-013: Prisma Schema - Comment Model
-- [ ] Comment model defined
-- [ ] Fields: id, content, userId, concernId
-- [ ] Relations to User and Concern
-- [ ] Index on concernId
-- [ ] Cascade delete configured
-- [ ] Timestamps added
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 30 minutes
-
----
-
-### CP-014: Prisma Schema - RateLimit Model
-- [ ] RateLimit model defined
-- [ ] Fields: id, userId, action, timestamp
-- [ ] Composite index on (userId, action, timestamp)
-- [ ] Cleanup strategy planned
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 30 minutes
-
----
-
-### CP-015: Database Migration
-- [ ] Initial migration created
-- [ ] Migration run successfully
-- [ ] Database schema verified in Prisma Studio
-- [ ] Seed data script created (optional)
-- [ ] Migration rollback tested
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 1 hour
-
----
-
-### CP-016: Prisma Client Setup
-- [ ] Prisma Client generated
-- [ ] Global Prisma instance created
-- [ ] Database helper functions created
-- [ ] Error handling for DB operations
-- [ ] Query optimization utilities
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 1 hour
-
----
-
-### CP-017: Redis Setup (Rate Limiting)
-- [ ] Redis instance created (Upstash/Vercel KV)
-- [ ] Redis client configured
-- [ ] Connection tested
-- [ ] Rate limit helper functions created
-- [ ] Cache invalidation strategy defined
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
+**Why pending**: Core admin feature - privacy important
 **Estimated Time**: 2 hours
 
 ---
 
-### CP-018: API Route Structure
-- [ ] `/api/concerns` route structure created
-- [ ] `/api/votes` route structure created
-- [ ] `/api/comments` route structure created
-- [ ] `/api/admin` route structure created
-- [ ] API error handler middleware
-- [ ] API response formatter utility
+#### CP-046: Admin - Status Management
+- [ ] Admin can change concern status
+- [ ] PATCH /api/admin/concerns/[id]/status
+- [ ] Status change visible on feed immediately
+- [ ] Add proposed solution text
 
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
+**Why pending**: Needed for admin portal
 **Estimated Time**: 2 hours
 
 ---
 
-## 3️⃣ AUTHENTICATION SYSTEM
-
-### CP-019: NextAuth Configuration
-- [x] NextAuth.js configured (v4)
-- [x] Google OAuth provider setup
-- [x] Callback URLs configured
-- [x] Session strategy: JWT
-- [x] Secret key configured
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
+### 🟡 MEDIUM PRIORITY
 
 ---
 
-### CP-020: Domain Whitelist Validation
-- [x] Allowed email domains defined in env
-- [x] Domain validation function created
-- [x] Sign-in callback validates domain
-- [x] Reject non-college emails with error page
-- [x] Wildcard subdomain support (.rishihood.edu.in)
+#### CP-039: Pagination
+- [ ] Concerns paginated (15 per page)
+- [ ] "Load More" button
+- [ ] API limit/offset params
 
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-021: User Creation on First Sign In
-- [ ] User automatically created in DB on first login
-- [ ] Default role set to STUDENT
-- [ ] User data synced from Google (name, email, image)
-- [ ] Handle duplicate email errors
-- [ ] User profile accessible via session
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
 **Estimated Time**: 1.5 hours
 
 ---
 
-### CP-022: Admin Role Assignment
-- [ ] Admin emails defined in environment variables
-- [ ] Check on sign-in if email is admin
-- [ ] Set role to ADMIN for admin emails
-- [ ] Admin status persisted in database
-- [ ] Admin-only routes protected
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 1 hour
-
----
-
-### CP-023: Session Management
-- [x] Session accessible on client side (useSession)
-- [x] Session accessible on server side (getServerSession)
-- [x] Sign out functionality
-- [x] Protected route: redirect to sign in
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-024: Auth UI Components
-- [x] Sign In button component
-- [x] Sign Out button in navbar dropdown
-- [x] User avatar in navbar
-- [x] Session loading states
-- [x] Auth error page
-
-**Status**: ✅ COMPLETED
-**Priority**: 🟡 Medium
-
----
-
-## 4️⃣ LANDING & HOME PAGE
-
-### CP-025: Landing Page Design
-- [x] Hero section with tagline
-- [x] Feature highlights (3 cards)
-- [x] Two CTA buttons: "Sign In" + "Go to TownHall"
-- [x] Responsive design (mobile, tablet, desktop)
-- [x] Theme toggle in navbar
-- [x] Footer with links
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-026: "Sign In" Flow
-- [ ] "Sign In" button triggers Google OAuth
-- [ ] OAuth popup/redirect working
-- [ ] Domain validation on callback
-- [ ] Success: redirect to /concerns
-- [ ] Error: show error message on landing page
-- [ ] Loading state during authentication
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 2 hours
-
----
-
-### CP-027: "Go to TownHall" Flow
-- [ ] "Go to TownHall" button navigates to /concerns
-- [ ] No authentication required
-- [ ] User can browse concerns
-- [ ] Read-only indicators shown (disabled buttons)
-- [ ] Persistent banner: "Sign in to post, vote, comment"
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 2 hours
-
----
-
-### CP-028: Navigation Bar
-- [ ] Logo and "TownHall" branding
-- [ ] Links: Home, Concerns, Progress
-- [ ] Conditional rendering:
-  - Not signed in: "Sign In" button
-  - Signed in: User avatar + dropdown
-- [ ] Theme toggle button
-- [ ] Mobile responsive menu
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 3 hours
-
----
-
-### CP-029: Footer Component
-- [ ] Links: About, Contact, Privacy Policy
-- [ ] Social media links (optional)
-- [ ] Copyright notice
-- [ ] Responsive design
-
-**Status**: ⏳ Not Started
-**Priority**: 🟢 Low
-**Estimated Time**: 1 hour
-
----
-
-## 5️⃣ CONCERNS MANAGEMENT
-
-### CP-030: Concerns Feed Page
-- [x] `/concerns` route created
-- [x] Display concerns in card layout
-- [x] Show: Issue #, Title, Category, Votes, Comments
-- [x] Responsive layout
-- [x] Loading skeleton states
-- [x] Empty state when no concerns
-- [x] Mock data for now (real API next)
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-031: Search Functionality
-- [x] Search bar component
-- [x] Real-time search (debounced)
-- [x] Search on title + description
-- [x] Search results update feed
-- [x] Clear search button
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-032: Category Filter
-- [x] Category dropdown component
-- [x] All categories listed
-- [x] Filter updates feed
-- [x] Active filter indicator
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-033: Sort Options
-- [x] Sort dropdown: Most Votes, Recent, Oldest, Most Comments
-- [x] Default: Most Votes
-- [x] Feed re-orders on sort change
-
-**Status**: ✅ COMPLETED
-**Priority**: 🟡 Medium
-
----
-
-### CP-034: Filter Options
-- [ ] Filter dropdown: All, My Posts, Trending, Resolved, Pending
-- [ ] "My Posts" requires authentication
-- [ ] Trending logic: high vote velocity (votes/time)
-- [ ] Filter API endpoint
-- [ ] Active filter indicator
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 3 hours
-
----
-
-### CP-035: Post Concern Form
-- [x] "Post Concern" button (requires sign-in)
-- [x] Form with title, description, category
-- [x] Character counters
-- [x] Form validation
-- [x] Submit button with loading state
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-036: Post Concern API & Rate Limiting
-- [x] POST `/api/concerns` endpoint
-- [x] Check authentication
-- [x] Check rate limit (4 hours since last post)
-- [x] Validate form data
-- [x] Create concern (anonymous)
-- [x] Rate limit error message
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-037: Concern Detail Page
-- [x] `/concerns/[id]` route created
-- [x] Display full details: Title, Description, Category, Status
-- [x] Show vote count and vote button
-- [x] Proposed solution section
-- [x] "Share" button (copy link)
-- [x] Anonymous note
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-038: Concern Card Component
-- [ ] Reusable card component
-- [ ] Display: Issue #, Title, Category badge, Vote count
-- [ ] Status badge (color-coded)
-- [ ] Comment count icon
-- [ ] Timestamp (relative: "2 hours ago")
-- [ ] Click navigates to detail page
-- [ ] Hover effects
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 2 hours
-
----
-
-### CP-039: Pagination
-- [ ] Concerns feed paginated (10-20 per page)
-- [ ] "Load More" button or infinite scroll
-- [ ] API supports `limit` and `offset` params
-- [ ] Loading state for next page
-- [ ] No duplicate concerns
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 2 hours
-
----
-
-## 6️⃣ VOTING SYSTEM
-
-### CP-040: Vote Button Component
-- [x] Upvote arrow button
-- [x] Active state when user has voted
-- [x] Disabled state for non-authenticated users (redirects to sign in)
-- [x] Vote count displayed next to button
-- [x] Optimistic UI update (instant feedback)
-- [x] Loading state
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-041: Vote API Endpoint
-- [x] POST `/api/votes` endpoint
-- [x] Check authentication
-- [x] Toggle vote (vote/unvote)
-- [x] Return success/error
-- [x] "Already voted" handled via toggle
-
-**Status**: ✅ COMPLETED
-**Priority**: 🔴 High
-
----
-
-### CP-042: Vote Rate Limiting
-- [x] Max 50 votes per hour per user
-- [x] In-memory counter with 1-hour window
-- [x] Error message: "Vote limit reached, try later"
-
-**Status**: ✅ COMPLETED
-**Priority**: 🟡 Medium
-
----
-
-### CP-043: Real-time Vote Count
-- [ ] Vote count updates immediately after voting
-- [ ] Concern re-ranks in feed based on new vote count
-- [ ] Vote persistence (survives page refresh)
-- [ ] Edge case handling (concurrent votes)
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 2 hours
-
----
-
-## 7️⃣ ADMIN PORTAL
-
-### CP-044: Admin Dashboard Page
-- [ ] `/admin` route created
-- [ ] Protected: Only accessible to admins
-- [ ] Stats cards: Total Concerns, Resolved, Pending, Active Students
-- [ ] Recent concerns table
-- [ ] Quick actions: View All, Moderate, Analytics
-
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
-**Estimated Time**: 4 hours
-
----
-
-### CP-045: Identity Disclosure Feature
-- [ ] "View Identity" button on concern detail (admin only)
-- [ ] Click reveals: Author name, email, timestamp
-- [ ] Confirmation dialog before revealing
-- [ ] Action logged in audit trail
-- [ ] Admin API endpoint: GET `/api/admin/concerns/[id]/identity`
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 3 hours
-
----
-
-### CP-046: Concern Status Management
-- [ ] Admin can update concern status
-- [ ] Status dropdown: Open, Under Review, In Progress, Resolved, Closed
-- [ ] Update API: PATCH `/api/admin/concerns/[id]/status`
-- [ ] Status change reflected immediately
-- [ ] Optional: Add update note/comment
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 2 hours
-
----
-
-### CP-047: Moderation Tools
+#### CP-047: Admin - Moderation Tools
 - [ ] Delete concern (with confirmation)
-- [ ] Merge duplicate concerns
-- [ ] Add proposed solution to concern
-- [ ] Ban user (optional)
-- [ ] Audit log of all admin actions
+- [ ] Add proposed solution
+- [ ] Audit log of admin actions
 
-**Status**: ⏳ Not Started
-**Priority**: 🟡 Medium
+**Estimated Time**: 2 hours
+
+---
+
+#### CP-014: Rate Limit - Persist to DB
+- [ ] Rate limit checks against DB (not in-memory)
+- [ ] Survives server restarts
+- [ ] Works across multiple Vercel instances
+
+**Why pending**: Current rate limit is in-memory (resets on deploy)
+**Estimated Time**: 1 hour
+
+---
+
+### 🟢 LOW PRIORITY
+
+---
+
+#### CP-048: Admin Analytics
+- [ ] Concerns by category chart
+- [ ] Top voted concerns
+- [ ] Student activity stats
+
+**Estimated Time**: 3 hours
+
+---
+
+#### CP-049: Testing & Bug Fixes
+- [ ] Test all user flows end to end
+- [ ] Mobile responsive testing
+- [ ] Cross-browser testing
+- [ ] Fix bugs found
+
 **Estimated Time**: 4 hours
 
 ---
 
-### CP-048: Admin Analytics
-- [ ] Charts: Concerns by category (pie chart)
-- [ ] Timeline: Concerns over time (line chart)
-- [ ] Top voted concerns table
-- [ ] Average response time metric
-- [ ] Export data as CSV (optional)
+#### CP-050: Production Polish
+- [ ] Remove debug endpoints
+- [ ] Error monitoring (Sentry optional)
+- [ ] Performance check
+- [ ] Final smoke test on Vercel
 
-**Status**: ⏳ Not Started
-**Priority**: 🟢 Low
-**Estimated Time**: 4 hours
+**Estimated Time**: 2 hours
 
 ---
 
-## 8️⃣ TESTING & DEPLOYMENT
+## 📊 Current Status Summary
 
-### CP-049: Testing & Bug Fixes
-- [ ] Test all user flows (sign in, post, vote, comment)
-- [ ] Test admin flows (identity, moderation)
-- [ ] Test rate limiting (force rate limit errors)
-- [ ] Test domain validation (invalid emails)
-- [ ] Test responsive design (mobile, tablet)
-- [ ] Fix all bugs found
-- [ ] Cross-browser testing (Chrome, Safari, Firefox)
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 8 hours
-
----
-
-### CP-050: Production Deployment
-- [ ] Environment variables set on Vercel
-- [ ] Database connection verified in production
-- [ ] Google OAuth redirect URIs updated
-- [ ] Custom domain configured (optional)
-- [ ] SSL certificate active
-- [ ] Error monitoring setup (Sentry)
-- [ ] Analytics configured (Vercel Analytics)
-- [ ] Performance optimization (Lighthouse score)
-- [ ] Final smoke test on production
-
-**Status**: ⏳ Not Started
-**Priority**: 🔴 High
-**Estimated Time**: 4 hours
+| Category | Total | Done | Remaining |
+|----------|-------|------|-----------|
+| Project Setup | 8 | 8 | 0 |
+| Database & Backend | 10 | 8 | 2 |
+| Authentication | 6 | 6 | 0 |
+| Landing & Home | 5 | 5 | 0 |
+| Concerns Management | 10 | 8 | 2 |
+| Voting System | 4 | 3 | 1 |
+| Admin Portal | 5 | 0 | 5 |
+| Testing & Deployment | 2 | 0 | 2 |
+| **TOTAL** | **50** | **38** | **12** |
 
 ---
 
-## 📊 Progress Summary by Category
+## 🚀 What's Live Right Now
 
-| Category | Total | Done | In Progress | Remaining | % Complete |
-|----------|-------|------|-------------|-----------|------------|
-| Project Setup | 8 | 0 | 1 | 7 | 12% |
-| Database & Backend | 10 | 0 | 0 | 10 | 0% |
-| Authentication | 6 | 0 | 0 | 6 | 0% |
-| Landing & Home | 5 | 0 | 0 | 5 | 0% |
-| Concerns Management | 10 | 0 | 0 | 10 | 0% |
-| Voting System | 4 | 0 | 0 | 4 | 0% |
-| Admin Portal | 5 | 0 | 0 | 5 | 0% |
-| Testing & Deployment | 2 | 0 | 0 | 2 | 0% |
-| **TOTAL** | **50** | **0** | **1** | **49** | **2%** |
+| Feature | URL | Works? |
+|---------|-----|--------|
+| Landing page | / | ✅ |
+| Google Sign In | /api/auth/signin/google | ✅ |
+| Domain restriction | .rishihood.edu.in only | ✅ |
+| User saved to DB | Supabase users table | ✅ |
+| Concerns feed | /concerns | ✅ (mock data) |
+| Search/Filter/Sort | /concerns | ✅ |
+| Post concern form | /concerns/new | ✅ |
+| Concern detail | /concerns/[id] | ✅ |
+| Vote button | /concerns | ✅ (in-memory) |
+| Theme toggle | All pages | ✅ |
+| Navbar with avatar | All pages | ✅ |
+| Auth error page | /auth/error | ✅ |
 
----
-
-## 🎯 Recommended Development Order
-
-### Week 1: Foundation
-1. CP-001 to CP-008 (Project Setup)
-2. CP-009 to CP-018 (Database & Backend)
-
-### Week 2: Authentication & Landing
-3. CP-019 to CP-024 (Authentication)
-4. CP-025 to CP-029 (Landing & Home)
-
-### Week 3: Core Features
-5. CP-030 to CP-039 (Concerns Management)
-6. CP-040 to CP-043 (Voting System)
-
-### Week 4: Admin & Launch
-7. CP-044 to CP-048 (Admin Portal)
-8. CP-049 to CP-050 (Testing & Deployment)
+## ⚠️ Known Issues
+1. **Concerns use mock data** - real DB not connected yet (CP-034)
+2. **Votes reset on deploy** - in-memory storage (CP-043)
+3. **No admin portal** - CP-044 to CP-047 pending
+4. **Rate limit resets on deploy** - in-memory (CP-014)
 
 ---
 
-## 📝 Notes
-
-- Mark checkpoints as `[x]` when completed
-- Update progress percentages weekly
-- Prioritize 🔴 High priority checkpoints first
-- Some checkpoints can be done in parallel
-- Adjust estimated times based on actual experience
-
----
-
-**Last Updated**: 2024-11-27
-**Next Review Date**: TBD
+## 🎯 Next Steps (Recommended Order)
+1. **CP-034** - Connect concerns to real DB (biggest impact)
+2. **CP-043** - Connect votes to real DB
+3. **CP-044 to CP-046** - Admin portal
+4. **CP-049 to CP-050** - Testing & Polish
