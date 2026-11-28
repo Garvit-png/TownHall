@@ -27,6 +27,7 @@ export default function NewConcernPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
+  const [proposedSolution, setProposedSolution] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,7 +44,7 @@ export default function NewConcernPage() {
       const res = await fetch("/api/concerns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, category }),
+        body: JSON.stringify({ title, description, category, proposedSolution: proposedSolution.trim() || null }),
       });
 
       const data = await res.json();
@@ -150,6 +151,24 @@ export default function NewConcernPage() {
             {description.length > 0 && description.length < 20 && (
               <p className="text-xs text-muted-foreground">Minimum 20 characters</p>
             )}
+          </div>
+
+          {/* Proposed Solution */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium">Proposed Solution <span className="text-muted-foreground font-normal">(Optional)</span></label>
+              <span className="text-xs text-muted-foreground">
+                {proposedSolution.length}/500
+              </span>
+            </div>
+            <textarea
+              placeholder="Do you have a solution in mind? Share your ideas here..."
+              value={proposedSolution}
+              onChange={(e) => setProposedSolution(e.target.value)}
+              maxLength={500}
+              rows={4}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+            />
           </div>
 
           {/* Error */}

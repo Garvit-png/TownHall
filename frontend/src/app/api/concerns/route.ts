@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { title, description, category } = await req.json();
+    const { title, description, category, proposedSolution } = await req.json();
 
     // Validate
     if (!title || title.length < 10 || title.length > 200)
@@ -113,10 +113,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Please select a category." }, { status: 400 });
 
     const result = await db.query(
-      `INSERT INTO concerns (id, title, description, category, author_email, status, vote_count, comment_count)
-       VALUES (gen_random_uuid()::TEXT, $1, $2, $3, $4, 'OPEN', 0, 0)
+      `INSERT INTO concerns (id, title, description, category, author_email, status, vote_count, comment_count, proposed_solution)
+       VALUES (gen_random_uuid()::TEXT, $1, $2, $3, $4, 'OPEN', 0, 0, $5)
        RETURNING *`,
-      [title, description, category, userEmail]
+      [title, description, category, userEmail, proposedSolution || null]
     );
 
     return NextResponse.json({ success: true, data: result.rows[0] }, { status: 201 });
