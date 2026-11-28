@@ -5,10 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
-type TransitionVariant = "circle" | "square" | "diamond" | "star";
-
-function getClipPaths(
-  variant: TransitionVariant,
+function getCircleClipPaths(
   cx: number,
   cy: number,
   maxRadius: number,
@@ -20,37 +17,10 @@ function getClipPaths(
   const pt = (x: number, y: number) => `${toX(x)} ${toY(y)}`;
   const toR = (r: number) =>
     `${(r / (Math.hypot(vw, vh) / Math.SQRT2)) * 100}%`;
-
-  if (variant === "circle") {
-    return [
-      `circle(0% at ${pt(cx, cy)})`,
-      `circle(${toR(maxRadius * 1.05)} at ${pt(cx, cy)})`,
-    ];
-  }
-  if (variant === "diamond") {
-    const R = maxRadius * Math.SQRT2;
-    const end = [pt(cx, cy - R), pt(cx + R, cy), pt(cx, cy + R), pt(cx - R, cy)].join(", ");
-    return [`polygon(${[pt(cx, cy), pt(cx, cy), pt(cx, cy), pt(cx, cy)].join(", ")})`, `polygon(${end})`];
-  }
-  if (variant === "square") {
-    const s = Math.max(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) * 1.05;
-    const end = [pt(cx - s, cy - s), pt(cx + s, cy - s), pt(cx + s, cy + s), pt(cx - s, cy + s)].join(", ");
-    return [`polygon(${[pt(cx, cy), pt(cx, cy), pt(cx, cy), pt(cx, cy)].join(", ")})`, `polygon(${end})`];
-  }
-  // star
-  const R = maxRadius * Math.SQRT2 * 1.03;
-  const inner = 0.42;
-  const star = (r: number) => {
-    const v: string[] = [];
-    for (let i = 0; i < 5; i++) {
-      const oa = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-      v.push(pt(cx + r * Math.cos(oa), cy + r * Math.sin(oa)));
-      const ia = oa + Math.PI / 5;
-      v.push(pt(cx + r * inner * Math.cos(ia), cy + r * inner * Math.sin(ia)));
-    }
-    return `polygon(${v.join(", ")})`;
-  };
-  return [star(R * 0.025), star(R)];
+  return [
+    `circle(0% at ${pt(cx, cy)})`,
+    `circle(${toR(maxRadius * 1.05)} at ${pt(cx, cy)})`,
+  ];
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -61,28 +31,22 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   useEffect(() => setMounted(true), []);
 
-  const toggle = useCallback(() => {
-    const button = buttonRef.current;
-    if (!button || isTransitioningRef.current) return;
+  const runToggle = useCallback((cx: number, cy: number) => {
+    if (isTransitioningRef.current) return;
 
     const isDark = resolvedTheme === "dark";
     const newTheme = isDark ? "light" : "dark";
 
-    // Mobile ya no animation support — directly switch
-    const isMobile = window.matchMedia("(hover: none)").matches;
-    if (typeof document.startViewTransition !== "function" || isMobile) {
+    // No View Transition API support — just switch
+    if (typeof document.startViewTransition !== "function") {
       setTheme(newTheme);
       return;
     }
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const { top, left, width, height } = button.getBoundingClientRect();
-    const cx = left + width / 2;
-    const cy = top + height / 2;
     const maxRadius = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
-
-    const [from, to] = getClipPaths("circle", cx, cy, maxRadius, vw, vh);
+    const [from, to] = getCircleClipPaths(cx, cy, maxRadius, vw, vh);
 
     const root = document.documentElement;
     root.style.setProperty("--theme-vt-duration", "600ms");
@@ -94,7 +58,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       root.style.removeProperty("--theme-vt-duration");
       root.style.removeProperty("--theme-vt-clip-from");
     };
-    setTimeout(cleanup, 500);
+    setTimeout(cleanup, 700);
 
     const transition = document.startViewTransition(() => {
       setTheme(newTheme);
@@ -117,6 +81,21 @@ export function ThemeToggle({ className }: { className?: string }) {
     transition?.finished?.finally(cleanup).catch(() => {});
   }, [resolvedTheme, setTheme]);
 
+  // Handle both click (desktop) and touch (mobile)
+  const handleClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    runToggle(left + width / 2, top + height / 2);
+  }, [runToggle]);
+
+  const handleTouch = useCallback((e: React.TouchEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    const touch = e.changedTouches[0];
+    if (touch) {
+      runToggle(touch.clientX, touch.clientY);
+    }
+  }, [runToggle]);
+
   if (!mounted) {
     return <button className={className}><Sun className="h-4 w-4" /></button>;
   }
@@ -127,8 +106,9 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       ref={buttonRef}
       type="button"
-      onClick={toggle}
-      className={cn(className)}
+      onClick={handleClick}
+      onTouchEnd={handleTouch}
+      className={cn("touch-manipulation", className)}
       aria-label="Toggle theme"
     >
       {isDark ? (
