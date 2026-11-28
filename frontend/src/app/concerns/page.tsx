@@ -233,7 +233,7 @@ export default function ConcernsPage() {
             </div>
           ) : (
             concerns.map((concern, index) => (
-              <div key={concern.id} className="border border-border/60 rounded-lg p-5 bg-card hover:border-border transition-colors">
+              <div key={concern.id} className="border border-border/60 rounded-lg p-6 bg-card hover:border-border transition-colors">
                 <div className="flex gap-4">
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
@@ -254,9 +254,9 @@ export default function ConcernsPage() {
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-muted-foreground/70 tracking-wide">ISSUE #{String(index + 1).padStart(2, "0")}</span>
+                        <span className="text-xs text-muted-foreground/70 tracking-wide uppercase">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                         <Badge variant="outline" className={cn("text-xs border-0", STATUS_COLORS[concern.status])}>
                           {STATUS_LABELS[concern.status]}
                         </Badge>
@@ -265,16 +265,24 @@ export default function ConcernsPage() {
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-base font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer mt-0.5">
+                      <h3 className="text-lg font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer mb-2">
                         {concern.title}
                       </h3>
                     </Link>
 
-                    <p className="text-sm text-foreground/70 mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-foreground/80 mb-3 leading-relaxed">
                       {concern.description}
                     </p>
 
-                    <div className="flex items-center gap-3 mt-3 pt-3 border-t border-border/40">
+                    {/* Proposed Solution */}
+                    {concern.proposed_solution && (
+                      <div className="mb-3 pl-3 border-l-2 border-primary/40">
+                        <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1">Proposed Solution</p>
+                        <p className="text-sm text-muted-foreground">{concern.proposed_solution}</p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-3 pt-3 border-t border-border/40">
                       <Badge variant="outline" className="text-xs font-normal text-muted-foreground border-border/60">
                         {CATEGORY_LABELS[concern.category]}
                       </Badge>
