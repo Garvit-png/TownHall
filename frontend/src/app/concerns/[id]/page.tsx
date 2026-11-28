@@ -310,7 +310,10 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                 return (
                   <div
                     key={comment.id}
-                    className="flex items-start gap-3"
+                    className={cn(
+                      "flex items-start gap-3",
+                      isAdmin && "bg-primary/5 -mx-4 px-4 py-3 rounded-lg"
+                    )}
                   >
                     {/* Avatar/Logo */}
                     <div className="shrink-0 mt-1">
