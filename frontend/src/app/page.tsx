@@ -50,9 +50,9 @@ export default function Home() {
         <div className="max-w-4xl mx-auto text-center space-y-8">
           {/* Headline */}
           <div className="space-y-4">
-            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-light tracking-tight">
               A reliable place for students to raise{" "}
-              <span className="text-primary">concerns together.</span>
+              <span className="text-primary font-normal">concerns together.</span>
             </h1>
             <p className="text-base text-muted-foreground max-w-xl mx-auto font-normal">
               Only for verified Rishihood students. Search, vote, and post your concerns anonymously.
