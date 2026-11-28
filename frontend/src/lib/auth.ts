@@ -5,7 +5,7 @@ import { Pool } from "pg";
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
-  max: 2,
+  max: 10, // Increased for high concurrency
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 5000,
 });

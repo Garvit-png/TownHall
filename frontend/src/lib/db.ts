@@ -15,8 +15,9 @@ export function getPool(): Pool {
     pool = new Pool({
       connectionString,
       ssl: { rejectUnauthorized: false },
-      // Keep pool small - Supabase pooler handles the actual connections
-      max: 2,
+      // Increased pool size for high concurrency
+      // Supabase pooler can handle this easily
+      max: 10, // Increased from 2 to 10
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 5000,
     });
