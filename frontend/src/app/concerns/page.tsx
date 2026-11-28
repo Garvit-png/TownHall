@@ -210,9 +210,16 @@ export default function ConcernsPage() {
 
         {/* Concerns List */}
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground mb-2">
-            All concerns <span className="text-foreground font-medium">({concerns.length})</span>
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground mb-2">
+              All concerns <span className="text-foreground font-medium">({concerns.length} showing)</span>
+            </p>
+            {totalPages > 1 && (
+              <p className="text-xs text-muted-foreground">
+                Page {currentPage} of {totalPages}
+              </p>
+            )}
+          </div>
 
           {loading ? (
             <div className="flex justify-center py-16">
@@ -284,7 +291,7 @@ export default function ConcernsPage() {
         </div>
 
         {/* Pagination */}
-        {!loading && concerns.length > 0 && totalPages > 1 && (
+        {!loading && totalPages > 1 && (
           <div className="flex items-center justify-center gap-2 mt-8">
             <Button
               variant="outline"
