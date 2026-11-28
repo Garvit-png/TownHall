@@ -315,11 +315,11 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                     {/* Avatar/Logo */}
                     <div className="shrink-0 mt-1">
                       {isAdmin ? (
-                        <div className="w-8 h-8 rounded-full overflow-hidden bg-primary flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center">
                           <img 
                             src="/rishi.png" 
-                            alt="Rishihood" 
-                            className="w-full h-full object-cover"
+                            alt="Admin" 
+                            className="w-full h-full object-contain"
                           />
                         </div>
                       ) : (
@@ -332,21 +332,15 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                     {/* Comment Bubble */}
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className={cn(
-                          "text-xs font-medium",
-                          isAdmin ? "text-primary" : "text-muted-foreground"
-                        )}>
-                          {isAdmin ? "Rishihood University" : "Anonymous"}
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {isAdmin ? "Admin" : "Anonymous"}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {timeAgo(comment.created_at)}
                         </span>
                       </div>
                       <div className="rounded-2xl px-4 py-3 bg-muted/50 inline-block max-w-full">
-                        <p className={cn(
-                          "text-sm leading-relaxed whitespace-pre-line",
-                          isAdmin ? "text-primary/90" : "text-foreground/80"
-                        )}>
+                        <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/80">
                           {comment.content}
                         </p>
                       </div>
