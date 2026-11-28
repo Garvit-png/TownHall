@@ -233,19 +233,19 @@ export default function ConcernsPage() {
             </div>
           ) : (
             concerns.map((concern, index) => (
-              <div key={concern.id} className="border border-border/60 rounded-lg p-6 bg-card hover:border-border transition-colors">
-                <div className="flex gap-4">
+              <div key={concern.id} className="border border-border/60 rounded-lg p-8 bg-card hover:border-border transition-colors">
+                <div className="flex gap-6">
                   {/* Vote Button */}
-                  <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
+                  <div className="flex flex-col items-center gap-1 shrink-0 pt-1">
                     <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
-                      className="flex flex-col items-center gap-0.5 group">
+                      className="flex flex-col items-center gap-1 group">
                       {votingId === concern.id ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                       ) : (
-                        <ChevronUp className={cn("h-5 w-5 transition-colors",
+                        <ChevronUp className={cn("h-6 w-6 transition-colors",
                           concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
                       )}
-                      <span className={cn("text-sm font-medium tabular-nums",
+                      <span className={cn("text-base font-semibold tabular-nums",
                         concern.has_voted ? "text-primary" : "text-muted-foreground")}>
                         {concern.vote_count}
                       </span>
@@ -254,43 +254,43 @@ export default function ConcernsPage() {
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-muted-foreground/70 tracking-wide uppercase">ISSUE #{String(index + 1).padStart(2, "0")}</span>
+                        <span className="text-sm text-muted-foreground/70 tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                         <Badge variant="outline" className={cn("text-xs border-0", STATUS_COLORS[concern.status])}>
                           {STATUS_LABELS[concern.status]}
                         </Badge>
                       </div>
-                      <span className="text-xs text-muted-foreground/60">{timeAgo(concern.created_at)}</span>
+                      <span className="text-sm text-muted-foreground/60">{timeAgo(concern.created_at)}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-lg font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer mb-2">
+                      <h3 className="text-xl font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer mb-3">
                         {concern.title}
                       </h3>
                     </Link>
 
-                    <p className="text-sm text-foreground/80 mb-3 leading-relaxed">
+                    <p className="text-base text-foreground/80 mb-4 leading-relaxed">
                       {concern.description}
                     </p>
 
                     {/* Proposed Solution */}
                     {concern.proposed_solution && (
-                      <div className="mb-3 pl-3 border-l-2 border-primary/40">
-                        <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1">Proposed Solution</p>
-                        <p className="text-sm text-muted-foreground">{concern.proposed_solution}</p>
+                      <div className="mb-4 pl-4 border-l-2 border-primary/40 py-1">
+                        <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1.5">Proposed Solution</p>
+                        <p className="text-sm text-muted-foreground leading-relaxed">{concern.proposed_solution}</p>
                       </div>
                     )}
 
-                    <div className="flex items-center gap-3 pt-3 border-t border-border/40">
+                    <div className="flex items-center gap-4 pt-4 border-t border-border/40">
                       <Badge variant="outline" className="text-xs font-normal text-muted-foreground border-border/60">
                         {CATEGORY_LABELS[concern.category]}
                       </Badge>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground/70">
-                        <MessageCircle className="h-3.5 w-3.5" />
+                      <div className="flex items-center gap-1.5 text-sm text-muted-foreground/70">
+                        <MessageCircle className="h-4 w-4" />
                         <span>{concern.comment_count} comments</span>
                       </div>
-                      <span className="text-xs text-muted-foreground/50 italic ml-auto">Anonymous</span>
+                      <span className="text-sm text-muted-foreground/50 italic ml-auto">Anonymous</span>
                     </div>
                   </div>
                 </div>
