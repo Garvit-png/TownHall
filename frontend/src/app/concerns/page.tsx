@@ -224,26 +224,9 @@ export default function ConcernsPage() {
               <p className="text-sm mt-1">Be the first to post one!</p>
             </div>
           ) : (
-            concerns.map((concern, index) => {
-              // Calculate global rank based on current page
-              const rank = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
-              
-              return (
+            concerns.map((concern, index) => (
               <div key={concern.id} className="border border-border/60 rounded-lg p-5 bg-card hover:border-border transition-colors">
                 <div className="flex gap-4">
-                  {/* Rank Badge */}
-                  <div className="flex flex-col items-center gap-1 shrink-0">
-                    <div className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold",
-                      rank === 1 ? "bg-yellow-500 text-white" :
-                      rank === 2 ? "bg-gray-400 text-white" :
-                      rank === 3 ? "bg-orange-600 text-white" :
-                      "bg-muted text-muted-foreground"
-                    )}>
-                      #{rank}
-                    </div>
-                  </div>
-
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
                     <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
@@ -296,8 +279,7 @@ export default function ConcernsPage() {
                   </div>
                 </div>
               </div>
-            );
-            })
+            ))
           )}
         </div>
 
