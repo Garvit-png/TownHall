@@ -31,7 +31,10 @@ export default function Home() {
               height={48}
               className="object-contain"
             />
-            <div className="text-2xl font-bold text-primary">TownHall</div>
+            <div className="flex flex-col">
+              <div className="text-lg font-bold leading-tight">TownHall</div>
+              <div className="text-sm text-muted-foreground leading-tight">Rishihood University</div>
+            </div>
           </div>
           <div className="flex items-center space-x-4">
             <AnimatedThemeToggler
