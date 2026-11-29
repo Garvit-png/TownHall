@@ -213,8 +213,9 @@ function ConcernsContent() {
         )}
 
         {/* Search & Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-          <div className="relative sm:col-span-2 lg:col-span-1">
+        <div className="space-y-4 mb-6">
+          {/* Search Bar */}
+          <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search concerns..."
@@ -223,14 +224,48 @@ function ConcernsContent() {
               className="pl-9"
             />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-            {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortOption)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-            {SORT_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
+
+          {/* Category Pills */}
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Category</p>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.value}
+                  onClick={() => setCategory(cat.value)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border",
+                    category === cat.value
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "border-border/60 text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                  )}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sort Pills */}
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Sort By</p>
+            <div className="flex flex-wrap gap-2">
+              {SORT_OPTIONS.map((s) => (
+                <button
+                  key={s.value}
+                  onClick={() => setSort(s.value as SortOption)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border",
+                    sort === s.value
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "border-border/60 text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Mobile Post Button */}
