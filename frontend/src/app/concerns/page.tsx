@@ -50,7 +50,6 @@ function ConcernsContent() {
   const [totalPages, setTotalPages] = useState(1);
   const [newConcernId, setNewConcernId] = useState<string | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
-  const [expandedSolutions, setExpandedSolutions] = useState<Set<string>>(new Set());
 
   // Check for newly posted concern
   useEffect(() => {
@@ -279,47 +278,34 @@ function ConcernsContent() {
                   {/* Content */}
                   <div className="flex-1 min-w-0 w-full">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs sm:text-sm text-primary/70 tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
+                      <span className="text-xs sm:text-sm text-primary tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-xl sm:text-2xl font-normal text-primary/90 hover:text-primary transition-colors cursor-pointer mb-3 leading-tight">
+                      <h3 className="text-xl sm:text-2xl font-normal text-foreground hover:text-primary transition-colors cursor-pointer mb-3 leading-tight">
                         {concern.title}
                       </h3>
                     </Link>
 
-                    <div className="mb-4">
-                      <Badge variant="outline" className="text-xs font-medium text-muted-foreground border-border/60 uppercase tracking-wider">
+                    <div className="mb-3">
+                      <Badge variant="outline" className="text-xs font-medium text-foreground/70 border-border/60 uppercase tracking-wider">
                         {CATEGORY_LABELS[concern.category]}
                       </Badge>
                     </div>
 
-                    <p className="text-sm sm:text-base text-foreground/70 mb-4 leading-relaxed">
+                    <p className="text-sm sm:text-base text-foreground/80 mb-4 leading-relaxed">
                       {concern.description.length > 200 ? `${concern.description.substring(0, 200)}...` : concern.description}
                     </p>
 
-                    {/* Proposed Solution Dropdown */}
+                    {/* Proposed Solution - Always Visible */}
                     {concern.proposed_solution && (
                       <div className="mb-4 pl-3 sm:pl-4 border-l-2 border-primary/30">
-                        <button
-                          onClick={() => {
-                            const newExpanded = new Set(expandedSolutions);
-                            if (newExpanded.has(concern.id)) {
-                              newExpanded.delete(concern.id);
-                            } else {
-                              newExpanded.add(concern.id);
-                            }
-                            setExpandedSolutions(newExpanded);
-                          }}
-                          className="text-xs sm:text-sm text-foreground font-medium uppercase tracking-wide mb-2 block"
-                        >
+                        <div className="text-xs sm:text-sm text-foreground/70 font-medium uppercase tracking-wide mb-2">
                           PROPOSED SOLUTION
-                        </button>
-                        {expandedSolutions.has(concern.id) && (
-                          <div className="animate-in slide-in-from-top-2 duration-200">
-                            <p className="text-xs sm:text-sm text-primary/80 leading-relaxed">{concern.proposed_solution.length > 150 ? `${concern.proposed_solution.substring(0, 150)}...` : concern.proposed_solution}</p>
-                          </div>
-                        )}
+                        </div>
+                        <p className="text-sm sm:text-base text-primary/70 leading-relaxed">
+                          {concern.proposed_solution.length > 200 ? `${concern.proposed_solution.substring(0, 200)}...` : concern.proposed_solution}
+                        </p>
                       </div>
                     )}
 
