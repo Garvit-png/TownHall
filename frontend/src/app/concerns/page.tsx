@@ -110,13 +110,20 @@ function ConcernsContent() {
       signIn("google", { callbackUrl: "/concerns" });
       return;
     }
+    
+    // Prevent unvoting
+    const concern = concerns.find(c => c.id === id);
+    if (concern?.has_voted) {
+      return;
+    }
+    
     setVotingId(id);
 
     // Optimistic update
     setConcerns((prev) =>
       prev.map((c) =>
         c.id === id
-          ? { ...c, vote_count: c.has_voted ? c.vote_count - 1 : c.vote_count + 1, has_voted: !c.has_voted }
+          ? { ...c, vote_count: c.vote_count + 1, has_voted: true }
           : c
       )
     );
@@ -332,11 +339,11 @@ function ConcernsContent() {
                     </div>
                     <button 
                       onClick={() => handleVote(concern.id)} 
-                      disabled={votingId === concern.id}
+                      disabled={votingId === concern.id || concern.has_voted}
                       className={cn(
                         "px-4 py-1.5 rounded text-xs uppercase tracking-wider font-medium transition-colors border",
                         concern.has_voted 
-                          ? "bg-primary/10 text-primary border-primary/30" 
+                          ? "bg-primary/10 text-primary border-primary/30 cursor-not-allowed opacity-70" 
                           : "border-border/60 text-muted-foreground hover:text-foreground hover:border-foreground/30"
                       )}
                     >
