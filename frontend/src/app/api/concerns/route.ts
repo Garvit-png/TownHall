@@ -148,19 +148,30 @@ export async function POST(req: NextRequest) {
 
     const { title, description, category, proposedSolution } = await req.json();
 
+    // Sanitize inputs - strip HTML tags
+    const sanitizedTitle = title?.trim().replace(/<[^>]*>/g, '');
+    const sanitizedDescription = description?.trim().replace(/<[^>]*>/g, '');
+    const sanitizedSolution = proposedSolution?.trim().replace(/<[^>]*>/g, '');
+
     // Validate
-    if (!title || title.length < 10 || title.length > 200)
+    if (!sanitizedTitle || sanitizedTitle.length < 10 || sanitizedTitle.length > 200)
       return NextResponse.json({ success: false, error: "Title must be 10-200 characters." }, { status: 400 });
-    if (!description || description.length < 20 || description.length > 2000)
+    if (!sanitizedDescription || sanitizedDescription.length < 20 || sanitizedDescription.length > 2000)
       return NextResponse.json({ success: false, error: "Description must be 20-2000 characters." }, { status: 400 });
     if (!category)
       return NextResponse.json({ success: false, error: "Please select a category." }, { status: 400 });
+    
+    // Validate category against allowed list
+    const allowedCategories = ["ADMINISTRATION", "INFRASTRUCTURE", "ACADEMICS", "HOSTEL", "FOOD", "TRANSPORT", "LIBRARY", "SPORTS", "EVENTS", "OTHER"];
+    if (!allowedCategories.includes(category)) {
+      return NextResponse.json({ success: false, error: "Invalid category." }, { status: 400 });
+    }
 
     const result = await db.query(
       `INSERT INTO concerns (id, title, description, category, author_email, status, vote_count, comment_count, proposed_solution)
        VALUES (gen_random_uuid()::TEXT, $1, $2, $3, $4, 'OPEN', 0, 0, $5)
        RETURNING *`,
-      [title, description, category, userEmail, proposedSolution || null]
+      [sanitizedTitle, sanitizedDescription, category, userEmail, sanitizedSolution || null]
     );
 
     return NextResponse.json({ success: true, data: result.rows[0] }, { status: 201 });

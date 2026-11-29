@@ -11,8 +11,6 @@ import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import { cn } from "@/lib/utils";
 import { useSession, signIn } from "next-auth/react";
 
-const ADMIN_EMAIL = "garvit.g25166@nst.rishihood.edu.in";
-
 export default function ConcernDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { data: session } = useSession();
@@ -306,7 +304,10 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
               </div>
             ) : (
               comments.map((comment) => {
-                const isAdmin = comment.user_email === ADMIN_EMAIL;
+                const adminEmails = process.env.NEXT_PUBLIC_ADMIN_EMAILS?.split(",").map(e => e.trim()) || ["garvit.g25166@nst.rishihood.edu.in"];
+                const isAdmin = adminEmails.includes(comment.user_email);
+                const viewerIsAdmin = session?.user?.email && adminEmails.includes(session.user.email);
+                
                 return (
                   <div
                     key={comment.id}
@@ -336,7 +337,7 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-medium text-muted-foreground">
-                          {isAdmin ? "Admin" : (session?.user?.email === ADMIN_EMAIL ? (comment.user_name || "Anonymous") : "Anonymous")}
+                          {isAdmin ? "Admin" : (viewerIsAdmin && comment.user_name ? comment.user_name : "Anonymous")}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {timeAgo(comment.created_at)}
