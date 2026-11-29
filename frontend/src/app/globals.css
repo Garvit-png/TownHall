@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    /* Light Mode Palette: #FFEDD2 background, #191919 text/surfaces, #CC0033 primary red */
-    --background: 36 100% 93%;
+    /* Light Mode Palette: RGB(249, 246, 240) background, #191919 text/surfaces, #CC0033 primary red */
+    --background: 40 60% 96%;
     --foreground: 0 0% 10%;
 
     --card: 0 0% 100%;
