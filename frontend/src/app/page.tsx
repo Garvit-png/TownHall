@@ -65,33 +65,6 @@ export default function Home() {
               Go to TownHall
             </Button>
           </div>
-
-          {/* Feature Cards */}
-          <div className="grid md:grid-cols-3 gap-6 pt-12">
-            <div className="p-5 rounded-lg border border-border/60 bg-card text-left">
-              <Shield className="h-6 w-6 text-primary mb-3" />
-              <h3 className="font-medium mb-1">Verified student access</h3>
-              <p className="text-sm text-muted-foreground font-normal">
-                Only @rishihood.edu.in emails can access the platform.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-lg border border-border/60 bg-card text-left">
-              <Users className="h-6 w-6 text-primary mb-3" />
-              <h3 className="font-medium mb-1">Clear and fair voting</h3>
-              <p className="text-sm text-muted-foreground font-normal">
-                Search first, then vote or post if your concern isn't listed.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-lg border border-border/60 bg-card text-left">
-              <FileText className="h-6 w-6 text-primary mb-3" />
-              <h3 className="font-medium mb-1">One concern per student</h3>
-              <p className="text-sm text-muted-foreground font-normal">
-                One post per student — equal voice for everyone.
-              </p>
-            </div>
-          </div>
         </div>
       </main>
 

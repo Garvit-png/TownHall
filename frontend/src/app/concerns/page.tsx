@@ -58,6 +58,7 @@ function ConcernsContent() {
   const [totalPages, setTotalPages] = useState(1);
   const [newConcernId, setNewConcernId] = useState<string | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [expandedSolutions, setExpandedSolutions] = useState<Set<string>>(new Set());
 
   // Check for newly posted concern
   useEffect(() => {
