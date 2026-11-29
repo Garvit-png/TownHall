@@ -300,7 +300,7 @@ function ConcernsContent() {
                     {/* Proposed Solution - Always Visible */}
                     {concern.proposed_solution && (
                       <div className="mb-4 pl-3 sm:pl-4 border-l-2 border-primary/30">
-                        <div className="text-xs sm:text-sm font-bold uppercase tracking-wide mb-2" style={{ color: '#000000' }}>
+                        <div className="text-xs sm:text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: '#000000' }}>
                           PROPOSED SOLUTION
                         </div>
                         <p className="text-sm sm:text-base font-light leading-relaxed" style={{ color: '#333333' }}>
