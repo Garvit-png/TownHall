@@ -282,7 +282,7 @@ function ConcernsContent() {
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-xl sm:text-2xl font-serif hover:opacity-80 transition-opacity cursor-pointer mb-3 leading-tight" style={{ color: '#561842' }}>
+                      <h3 className="text-lg sm:text-xl font-serif hover:opacity-80 transition-opacity cursor-pointer mb-3 leading-tight" style={{ color: '#561842' }}>
                         {concern.title}
                       </h3>
                     </Link>
