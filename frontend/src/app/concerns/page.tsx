@@ -265,10 +265,11 @@ function ConcernsContent() {
             </div>
           ) : (
             concerns.map((concern, index) => (
-              <div 
+              <Link 
                 key={concern.id} 
+                href={`/concerns/${concern.id}`}
                 className={cn(
-                  "border rounded-lg p-6 sm:p-8 bg-card hover:border-border transition-all dark:border-border/20",
+                  "block border rounded-lg p-6 sm:p-8 bg-card hover:border-border transition-all dark:border-border/20",
                   concern.id === newConcernId 
                     ? "border-green-500/50 bg-green-500/5 animate-in fade-in duration-500" 
                     : "border-border/60"
@@ -281,11 +282,9 @@ function ConcernsContent() {
                       <span className="text-xs sm:text-sm text-primary tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                     </div>
 
-                    <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-lg sm:text-xl font-serif hover:opacity-80 transition-opacity cursor-pointer mb-3 leading-tight" style={{ color: '#561842' }}>
-                        {concern.title}
-                      </h3>
-                    </Link>
+                    <h3 className="text-lg sm:text-xl font-serif hover:opacity-80 transition-opacity cursor-pointer mb-3 leading-tight" style={{ color: '#561842' }}>
+                      {concern.title}
+                    </h3>
 
                     <div className="mb-3">
                       <Badge variant="outline" className="text-xs font-medium text-foreground/70 border-border/60 uppercase tracking-wider">
@@ -309,9 +308,9 @@ function ConcernsContent() {
                       </div>
                     )}
 
-                    <Link href={`/concerns/${concern.id}`} className="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Open for full details and comments.
-                    </Link>
+                    </p>
                   </div>
 
                   {/* Vote Section - Right Side on Desktop, Bottom on Mobile */}
@@ -324,7 +323,11 @@ function ConcernsContent() {
                       </span>
                     </div>
                     <button 
-                      onClick={() => handleVote(concern.id)} 
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleVote(concern.id);
+                      }}
                       disabled={votingId === concern.id || concern.has_voted}
                       className={cn(
                         "px-4 py-1.5 rounded text-xs uppercase tracking-wider font-medium transition-colors border",
@@ -343,7 +346,7 @@ function ConcernsContent() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))
           )}
         </div>
