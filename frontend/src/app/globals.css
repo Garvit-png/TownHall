@@ -102,7 +102,7 @@
 }
 
 ::view-transition-group(root) {
-  animation-duration: var(--theme-vt-duration, 2000ms);
+  animation-duration: var(--theme-vt-duration, 3000ms);
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
