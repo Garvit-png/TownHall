@@ -20,13 +20,6 @@ const SORT_OPTIONS = [
   { value: "comments", label: "Most Comments" },
 ];
 
-const FILTER_OPTIONS = [
-  { value: "all", label: "All Posts" },
-  { value: "trending", label: "Trending" },
-  { value: "resolved", label: "Resolved" },
-  { value: "pending", label: "Pending" },
-];
-
 const CATEGORIES = [
   { value: "all", label: "All Categories" },
   { value: "ADMINISTRATION", label: "Administration" },
@@ -50,7 +43,6 @@ function ConcernsContent() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<SortOption>("votes");
-  const [filter, setFilter] = useState<FilterOption>("all");
   const [concerns, setConcerns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
@@ -85,7 +77,7 @@ function ConcernsContent() {
         search,
         category,
         sort,
-        filter,
+        filter: "all",
         userEmail: session?.user?.email || "",
         page: currentPage.toString(),
         limit: ITEMS_PER_PAGE.toString(),
@@ -102,7 +94,7 @@ function ConcernsContent() {
     } finally {
       setLoading(false);
     }
-  }, [search, category, sort, filter, session?.user?.email, currentPage]);
+  }, [search, category, sort, session?.user?.email, currentPage]);
 
   useEffect(() => {
     fetchConcerns();
@@ -111,7 +103,7 @@ function ConcernsContent() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, category, sort, filter]);
+  }, [search, category, sort]);
 
   const handleVote = async (id: string) => {
     if (!session) {
@@ -217,7 +209,7 @@ function ConcernsContent() {
         )}
 
         {/* Search & Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
           <div className="relative sm:col-span-2 lg:col-span-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -234,10 +226,6 @@ function ConcernsContent() {
           <select value={sort} onChange={(e) => setSort(e.target.value as SortOption)}
             className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
             {SORT_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-          <select value={filter} onChange={(e) => setFilter(e.target.value as FilterOption)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-            {FILTER_OPTIONS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
           </select>
         </div>
 
