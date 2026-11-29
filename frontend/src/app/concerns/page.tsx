@@ -323,11 +323,29 @@ function ConcernsContent() {
                       {concern.description}
                     </p>
 
-                    {/* Proposed Solution */}
+                    {/* Proposed Solution Dropdown */}
                     {concern.proposed_solution && (
-                      <div className="mb-4 pl-4 border-l-2 border-primary/40 py-1">
-                        <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1.5">Proposed Solution</p>
-                        <p className="text-sm text-muted-foreground leading-relaxed">{concern.proposed_solution}</p>
+                      <div className="mb-3">
+                        <button
+                          onClick={() => {
+                            const newExpanded = new Set(expandedSolutions);
+                            if (newExpanded.has(concern.id)) {
+                              newExpanded.delete(concern.id);
+                            } else {
+                              newExpanded.add(concern.id);
+                            }
+                            setExpandedSolutions(newExpanded);
+                          }}
+                          className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1.5 transition-colors"
+                        >
+                          <span className="text-[10px]">{expandedSolutions.has(concern.id) ? '▼' : '▶'}</span>
+                          Proposed Solution
+                        </button>
+                        {expandedSolutions.has(concern.id) && (
+                          <div className="mt-2 pl-3 border-l-2 border-primary/40 animate-in slide-in-from-top-2 duration-200">
+                            <p className="text-sm text-muted-foreground leading-relaxed">{concern.proposed_solution}</p>
+                          </div>
+                        )}
                       </div>
                     )}
 
