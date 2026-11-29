@@ -295,7 +295,6 @@ function ConcernsContent() {
                           {STATUS_LABELS[concern.status]}
                         </Badge>
                       </div>
-                      <span className="text-sm text-muted-foreground/60">{timeAgo(concern.created_at)}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
