@@ -228,6 +228,7 @@ export default function AdminPage() {
                           <span className="text-xs font-medium">{concern.author_name || "Unknown"}</span>
                           <span className="text-xs text-muted-foreground ml-2">{concern.author_email}</span>
                         </div>
+                        <span className="ml-auto text-xs text-muted-foreground">{concern.comment_count} comments</span>
                       </div>
                     </div>
                   </div>
@@ -254,6 +255,16 @@ export default function AdminPage() {
                   >
                     {concern.proposed_solution ? "Edit Solution" : "+ Add Solution"}
                   </button>
+
+                  {/* View Details Button */}
+                  <a
+                    href={`/concerns/${concern.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-primary hover:text-primary/80 transition-colors px-2 py-1 rounded border border-border/60"
+                  >
+                    View & Comment
+                  </a>
 
                   {updating === concern.id && (
                     <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />

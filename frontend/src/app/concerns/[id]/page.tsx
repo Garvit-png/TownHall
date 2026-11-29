@@ -336,7 +336,7 @@ export default function ConcernDetailPage({ params }: { params: Promise<{ id: st
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-medium text-muted-foreground">
-                          {isAdmin ? "Admin" : "Anonymous"}
+                          {isAdmin ? "Admin" : (session?.user?.email === ADMIN_EMAIL ? (comment.user_name || "Anonymous") : "Anonymous")}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {timeAgo(comment.created_at)}

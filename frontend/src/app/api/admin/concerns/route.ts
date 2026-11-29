@@ -16,12 +16,19 @@ export async function GET(req: NextRequest) {
   const category = searchParams.get("category") || "all";
 
   try {
+    // Single optimized query with all data
     let query = `
       SELECT
         c.id, c.title, c.description, c.category, c.status,
         c.vote_count, c.comment_count, c.author_email,
         c.proposed_solution, c.created_at, c.updated_at,
-        u.name as author_name, u.image as author_image
+        u.name as author_name, u.image as author_image,
+        (SELECT COUNT(*) FROM concerns) as total_concerns,
+        (SELECT COUNT(*) FILTER (WHERE status = 'OPEN') FROM concerns) as open_concerns,
+        (SELECT COUNT(*) FILTER (WHERE status = 'RESOLVED') FROM concerns) as resolved_concerns,
+        (SELECT COUNT(*) FILTER (WHERE status = 'UNDER_REVIEW') FROM concerns) as under_review_concerns,
+        (SELECT COUNT(*) FILTER (WHERE status = 'IN_PROGRESS') FROM concerns) as in_progress_concerns,
+        (SELECT COUNT(*) FROM users) as total_users
       FROM concerns c
       LEFT JOIN users u ON u.email = c.author_email
       WHERE 1=1
@@ -41,30 +48,23 @@ export async function GET(req: NextRequest) {
       idx++;
     }
 
-    query += ` ORDER BY c.created_at DESC`;
+    query += ` ORDER BY c.created_at DESC LIMIT 50`;
 
     const result = await db.query(query, params);
 
-    // Stats
-    const stats = await db.query(`
-      SELECT
-        COUNT(*) as total,
-        COUNT(*) FILTER (WHERE status = 'OPEN') as open,
-        COUNT(*) FILTER (WHERE status = 'RESOLVED') as resolved,
-        COUNT(*) FILTER (WHERE status = 'UNDER_REVIEW') as under_review,
-        COUNT(*) FILTER (WHERE status = 'IN_PROGRESS') as in_progress
-      FROM concerns
-    `);
-
-    const userCount = await db.query(`SELECT COUNT(*) as count FROM users`);
+    const stats = result.rows.length > 0 ? {
+      total: result.rows[0].total_concerns,
+      open: result.rows[0].open_concerns,
+      resolved: result.rows[0].resolved_concerns,
+      under_review: result.rows[0].under_review_concerns,
+      in_progress: result.rows[0].in_progress_concerns,
+      students: result.rows[0].total_users,
+    } : { total: 0, open: 0, resolved: 0, under_review: 0, in_progress: 0, students: 0 };
 
     return NextResponse.json({
       success: true,
       data: result.rows,
-      stats: {
-        ...stats.rows[0],
-        students: userCount.rows[0].count,
-      },
+      stats,
     });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
