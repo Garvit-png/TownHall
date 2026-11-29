@@ -14,7 +14,6 @@ const STATUS_OPTIONS = [
   { value: "UNDER_REVIEW", label: "Under Review" },
   { value: "IN_PROGRESS", label: "In Progress" },
   { value: "RESOLVED", label: "Resolved" },
-  { value: "CLOSED", label: "Closed" },
 ];
 
 export default function AdminPage() {
