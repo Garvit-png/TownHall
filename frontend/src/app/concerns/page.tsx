@@ -184,9 +184,6 @@ function ConcernsContent() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-3xl font-light">Check existing posts first,<br />then add yours if needed</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Search for your concern. If someone already posted it, vote for theirs.
-              </p>
             </div>
             <Button
               onClick={() => session ? router.push("/concerns/new") : signIn("google", { callbackUrl: "/concerns/new" })}
