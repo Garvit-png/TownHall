@@ -95,15 +95,7 @@ export function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
-            <Button
-              size="sm"
-              className="text-xs"
-              onClick={() => signIn("google", { callbackUrl: "/concerns" })}
-            >
-              Sign In
-            </Button>
-          )}
+          ) : null}
         </div>
       </div>
     </nav>
