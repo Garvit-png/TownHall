@@ -303,7 +303,7 @@ function ConcernsContent() {
                         <div className="text-xs sm:text-sm font-bold uppercase tracking-wide mb-2" style={{ color: '#000000' }}>
                           PROPOSED SOLUTION
                         </div>
-                        <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#333333' }}>
+                        <p className="text-sm sm:text-base font-light leading-relaxed" style={{ color: '#333333' }}>
                           {concern.proposed_solution.length > 200 ? `${concern.proposed_solution.substring(0, 200)}...` : concern.proposed_solution}
                         </p>
                       </div>
