@@ -282,7 +282,7 @@ function ConcernsContent() {
                       <span className="text-xs sm:text-sm text-primary tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                     </div>
 
-                    <h3 className="text-lg sm:text-xl font-serif hover:opacity-80 transition-opacity cursor-pointer mb-3 leading-tight" style={{ color: '#561842' }}>
+                    <h3 className="text-lg sm:text-xl font-serif hover:opacity-80 transition-opacity cursor-pointer mb-3 leading-tight dark:!text-primary" style={{ color: '#561842' }}>
                       {concern.title}
                     </h3>
 
@@ -299,10 +299,10 @@ function ConcernsContent() {
                     {/* Proposed Solution - Always Visible */}
                     {concern.proposed_solution && (
                       <div className="mb-4 pl-3 sm:pl-4 border-l-2 border-primary/30">
-                        <div className="text-xs sm:text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: '#000000' }}>
+                        <div className="text-xs sm:text-sm font-semibold uppercase tracking-wide mb-2 dark:!text-primary" style={{ color: '#000000' }}>
                           PROPOSED SOLUTION
                         </div>
-                        <p className="text-sm sm:text-base font-light leading-relaxed" style={{ color: '#333333' }}>
+                        <p className="text-sm sm:text-base font-light leading-relaxed dark:!text-white" style={{ color: '#333333' }}>
                           {concern.proposed_solution.length > 200 ? `${concern.proposed_solution.substring(0, 200)}...` : concern.proposed_solution}
                         </p>
                       </div>
