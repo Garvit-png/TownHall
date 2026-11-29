@@ -54,7 +54,10 @@ export default function NewConcernPage() {
         return;
       }
 
-      router.push("/concerns");
+      // Redirect to concerns page with new concern ID in URL
+      // This will trigger auto-scroll to the new concern
+      router.push(`/concerns?new=${data.data.id}`);
+      router.refresh(); // Force reload to fetch latest data
     } catch (err) {
       setError("Something went wrong. Please try again.");
     } finally {

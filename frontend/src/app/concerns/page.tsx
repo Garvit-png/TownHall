@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { Navbar } from "@/components/navbar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, ChevronUp, MessageCircle, Plus, Loader2 } from "lucide-react";
+import { Search, ChevronUp, MessageCircle, Plus, Loader2, CheckCircle2 } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import type { SortOption, FilterOption } from "@/types";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 
 const SORT_OPTIONS = [
@@ -43,8 +43,9 @@ const CATEGORIES = [
 
 const ITEMS_PER_PAGE = 5;
 
-export default function ConcernsPage() {
+function ConcernsContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session } = useSession();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -55,6 +56,26 @@ export default function ConcernsPage() {
   const [votingId, setVotingId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [newConcernId, setNewConcernId] = useState<string | null>(null);
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+  // Check for newly posted concern
+  useEffect(() => {
+    const newId = searchParams.get('new');
+    if (newId) {
+      setNewConcernId(newId);
+      setShowSuccessToast(true);
+      
+      // Auto-hide toast after 5 seconds
+      setTimeout(() => setShowSuccessToast(false), 5000);
+      
+      // Clear the URL parameter after 10 seconds
+      setTimeout(() => {
+        setNewConcernId(null);
+        router.replace('/concerns', { scroll: false });
+      }, 10000);
+    }
+  }, [searchParams, router]);
 
   const fetchConcerns = useCallback(async () => {
     setLoading(true);
@@ -145,6 +166,25 @@ export default function ConcernsPage() {
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+        {/* Success Toast */}
+        {showSuccessToast && (
+          <div className="fixed top-20 right-4 z-50 animate-in slide-in-from-top-2">
+            <div className="rounded-lg border border-green-500/50 bg-green-500/10 px-4 py-3 shadow-lg flex items-center gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+              <div>
+                <p className="text-sm font-medium text-green-900 dark:text-green-100">Concern posted successfully!</p>
+                <p className="text-xs text-green-700 dark:text-green-200">Your concern is now visible to everyone.</p>
+              </div>
+              <button
+                onClick={() => setShowSuccessToast(false)}
+                className="ml-4 text-green-600 hover:text-green-800"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Header */}
         <div className="mb-8">
           <p className="text-xs uppercase tracking-widest text-primary font-medium mb-1">Concerns</p>
@@ -233,7 +273,15 @@ export default function ConcernsPage() {
             </div>
           ) : (
             concerns.map((concern, index) => (
-              <div key={concern.id} className="border border-border/60 rounded-lg p-8 bg-card hover:border-border transition-colors">
+              <div 
+                key={concern.id} 
+                className={cn(
+                  "border rounded-lg p-8 bg-card hover:border-border transition-all",
+                  concern.id === newConcernId 
+                    ? "border-green-500/50 bg-green-500/5 animate-in fade-in duration-500" 
+                    : "border-border/60"
+                )}
+              >
                 <div className="flex gap-6">
                   {/* Vote Button */}
                   <div className="flex flex-col items-center gap-1 shrink-0 pt-1">
@@ -354,5 +402,13 @@ export default function ConcernsPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function ConcernsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>}>
+      <ConcernsContent />
+    </Suspense>
   );
 }
