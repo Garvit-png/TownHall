@@ -262,21 +262,21 @@ function ConcernsContent() {
               <div 
                 key={concern.id} 
                 className={cn(
-                  "border rounded-lg p-8 bg-card hover:border-border transition-all dark:border-border/20",
+                  "border rounded-lg p-6 sm:p-8 bg-card hover:border-border transition-all dark:border-border/20",
                   concern.id === newConcernId 
                     ? "border-green-500/50 bg-green-500/5 animate-in fade-in duration-500" 
                     : "border-border/60"
                 )}
               >
-                <div className="flex gap-6 items-start">
+                <div className="flex flex-col sm:flex-row gap-6 items-start">
                   {/* Content */}
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 w-full">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-sm text-primary/70 tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
+                      <span className="text-xs sm:text-sm text-primary/70 tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-2xl font-normal text-foreground hover:text-primary transition-colors cursor-pointer mb-3 leading-tight">
+                      <h3 className="text-xl sm:text-2xl font-normal text-foreground hover:text-primary transition-colors cursor-pointer mb-3 leading-tight">
                         {concern.title}
                       </h3>
                     </Link>
@@ -287,13 +287,13 @@ function ConcernsContent() {
                       </Badge>
                     </div>
 
-                    <p className="text-base text-foreground/70 mb-4 leading-relaxed">
+                    <p className="text-sm sm:text-base text-foreground/70 mb-4 leading-relaxed">
                       {concern.description.length > 200 ? `${concern.description.substring(0, 200)}...` : concern.description}
                     </p>
 
                     {/* Proposed Solution Dropdown */}
                     {concern.proposed_solution && (
-                      <div className="mb-4 pl-4 border-l-2 border-primary/30">
+                      <div className="mb-4 pl-3 sm:pl-4 border-l-2 border-primary/30">
                         <button
                           onClick={() => {
                             const newExpanded = new Set(expandedSolutions);
@@ -304,30 +304,32 @@ function ConcernsContent() {
                             }
                             setExpandedSolutions(newExpanded);
                           }}
-                          className="text-sm text-foreground font-medium uppercase tracking-wide mb-2 block"
+                          className="text-xs sm:text-sm text-foreground font-medium uppercase tracking-wide mb-2 block"
                         >
                           PROPOSED SOLUTION
                         </button>
                         {expandedSolutions.has(concern.id) && (
                           <div className="animate-in slide-in-from-top-2 duration-200">
-                            <p className="text-sm text-primary/80 leading-relaxed">{concern.proposed_solution.length > 150 ? `${concern.proposed_solution.substring(0, 150)}...` : concern.proposed_solution}</p>
+                            <p className="text-xs sm:text-sm text-primary/80 leading-relaxed">{concern.proposed_solution.length > 150 ? `${concern.proposed_solution.substring(0, 150)}...` : concern.proposed_solution}</p>
                           </div>
                         )}
                       </div>
                     )}
 
-                    <Link href={`/concerns/${concern.id}`} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <Link href={`/concerns/${concern.id}`} className="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors">
                       Open for full details and comments.
                     </Link>
                   </div>
 
-                  {/* Vote Section - Right Side */}
-                  <div className="flex flex-col items-center shrink-0 pt-1 min-w-[100px]">
-                    <span className="text-xs text-muted-foreground uppercase tracking-wider mb-2">VOTES</span>
-                    <span className={cn("text-5xl font-light tabular-nums mb-3",
-                      concern.has_voted ? "text-primary" : "text-foreground")}>
-                      {concern.vote_count}
-                    </span>
+                  {/* Vote Section - Right Side on Desktop, Bottom on Mobile */}
+                  <div className="flex sm:flex-col items-center justify-between sm:justify-start gap-4 sm:gap-2 shrink-0 w-full sm:w-auto sm:min-w-[100px] pt-4 sm:pt-1 border-t sm:border-t-0 border-border/40">
+                    <div className="flex items-center gap-4 sm:flex-col sm:gap-2">
+                      <span className="text-xs text-muted-foreground uppercase tracking-wider">VOTES</span>
+                      <span className={cn("text-3xl sm:text-5xl font-light tabular-nums",
+                        concern.has_voted ? "text-primary" : "text-foreground")}>
+                        {concern.vote_count}
+                      </span>
+                    </div>
                     <button 
                       onClick={() => handleVote(concern.id)} 
                       disabled={votingId === concern.id}
