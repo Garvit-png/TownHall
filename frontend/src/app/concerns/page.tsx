@@ -300,10 +300,10 @@ function ConcernsContent() {
                     {/* Proposed Solution - Always Visible */}
                     {concern.proposed_solution && (
                       <div className="mb-4 pl-3 sm:pl-4 border-l-2 border-primary/30">
-                        <div className="text-xs sm:text-sm text-foreground/70 font-medium uppercase tracking-wide mb-2">
+                        <div className="text-xs sm:text-sm font-bold uppercase tracking-wide mb-2" style={{ color: '#000000' }}>
                           PROPOSED SOLUTION
                         </div>
-                        <p className="text-sm sm:text-base text-primary/70 leading-relaxed">
+                        <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#333333' }}>
                           {concern.proposed_solution.length > 200 ? `${concern.proposed_solution.substring(0, 200)}...` : concern.proposed_solution}
                         </p>
                       </div>
