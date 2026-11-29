@@ -11,7 +11,18 @@ const isEmailAllowed = (email: string): boolean => {
   const allowedDomains = getAllowedDomains();
   if (allowedDomains.length === 0) return true;
   return allowedDomains.some((domain) => {
-    if (domain.startsWith(".")) return email.endsWith(domain);
+    // If domain starts with ".", check if email ends with it
+    // e.g., ".rishihood.edu.in" matches "abc.rishihood.edu.in" and "nst.rishihood.edu.in"
+    if (domain.startsWith(".")) {
+      return email.endsWith(domain);
+    }
+    // If domain starts with "@", check exact domain match
+    // e.g., "@rishihood.edu.in" matches "user@rishihood.edu.in"
+    if (domain.startsWith("@")) {
+      return email.endsWith(domain);
+    }
+    // Otherwise check exact domain after @
+    // e.g., "rishihood.edu.in" matches "user@rishihood.edu.in"
     return email.split("@")[1] === domain;
   });
 };
