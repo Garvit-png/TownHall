@@ -5,7 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, ChevronUp, MessageCircle, Plus, Loader2, CheckCircle2 } from "lucide-react";
+import { Search, Plus, Loader2, CheckCircle2 } from "lucide-react";
 import { CATEGORY_LABELS, STATUS_COLORS, STATUS_LABELS } from "@/constants";
 import type { SortOption, FilterOption } from "@/types";
 import Link from "next/link";
@@ -262,54 +262,38 @@ function ConcernsContent() {
               <div 
                 key={concern.id} 
                 className={cn(
-                  "border rounded-lg p-8 bg-card hover:border-border transition-all",
+                  "border rounded-lg p-8 bg-card hover:border-border transition-all dark:border-border/20",
                   concern.id === newConcernId 
                     ? "border-green-500/50 bg-green-500/5 animate-in fade-in duration-500" 
                     : "border-border/60"
                 )}
               >
-                <div className="flex gap-6">
-                  {/* Vote Button */}
-                  <div className="flex flex-col items-center gap-1 shrink-0 pt-1">
-                    <button onClick={() => handleVote(concern.id)} disabled={votingId === concern.id}
-                      className="flex flex-col items-center gap-1 group">
-                      {votingId === concern.id ? (
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      ) : (
-                        <ChevronUp className={cn("h-6 w-6 transition-colors",
-                          concern.has_voted ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                      )}
-                      <span className={cn("text-base font-semibold tabular-nums",
-                        concern.has_voted ? "text-primary" : "text-muted-foreground")}>
-                        {concern.vote_count}
-                      </span>
-                    </button>
-                  </div>
-
+                <div className="flex gap-6 items-start">
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm text-muted-foreground/70 tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
-                        <Badge variant="outline" className={cn("text-xs border-0", STATUS_COLORS[concern.status])}>
-                          {STATUS_LABELS[concern.status]}
-                        </Badge>
-                      </div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-sm text-primary/70 tracking-wide uppercase font-medium">ISSUE #{String(index + 1).padStart(2, "0")}</span>
                     </div>
 
                     <Link href={`/concerns/${concern.id}`}>
-                      <h3 className="text-xl font-normal text-primary hover:text-primary/80 transition-colors cursor-pointer mb-3">
+                      <h3 className="text-2xl font-normal text-foreground hover:text-primary transition-colors cursor-pointer mb-3 leading-tight">
                         {concern.title}
                       </h3>
                     </Link>
 
-                    <p className="text-base text-foreground/80 mb-4 leading-relaxed">
-                      {concern.description}
+                    <div className="mb-4">
+                      <Badge variant="outline" className="text-xs font-medium text-muted-foreground border-border/60 uppercase tracking-wider">
+                        {CATEGORY_LABELS[concern.category]}
+                      </Badge>
+                    </div>
+
+                    <p className="text-base text-foreground/70 mb-4 leading-relaxed">
+                      {concern.description.length > 200 ? `${concern.description.substring(0, 200)}...` : concern.description}
                     </p>
 
                     {/* Proposed Solution Dropdown */}
                     {concern.proposed_solution && (
-                      <div className="mb-3">
+                      <div className="mb-4 pl-4 border-l-2 border-primary/30">
                         <button
                           onClick={() => {
                             const newExpanded = new Set(expandedSolutions);
@@ -320,29 +304,48 @@ function ConcernsContent() {
                             }
                             setExpandedSolutions(newExpanded);
                           }}
-                          className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1.5 transition-colors"
+                          className="text-sm text-foreground font-medium uppercase tracking-wide mb-2 block"
                         >
-                          <span className="text-[10px]">{expandedSolutions.has(concern.id) ? '▼' : '▶'}</span>
-                          Proposed Solution
+                          PROPOSED SOLUTION
                         </button>
                         {expandedSolutions.has(concern.id) && (
-                          <div className="mt-2 pl-3 border-l-2 border-primary/40 animate-in slide-in-from-top-2 duration-200">
-                            <p className="text-sm text-muted-foreground leading-relaxed">{concern.proposed_solution}</p>
+                          <div className="animate-in slide-in-from-top-2 duration-200">
+                            <p className="text-sm text-primary/80 leading-relaxed">{concern.proposed_solution.length > 150 ? `${concern.proposed_solution.substring(0, 150)}...` : concern.proposed_solution}</p>
                           </div>
                         )}
                       </div>
                     )}
 
-                    <div className="flex items-center gap-4 pt-4 border-t border-border/40">
-                      <Badge variant="outline" className="text-xs font-normal text-muted-foreground border-border/60">
-                        {CATEGORY_LABELS[concern.category]}
-                      </Badge>
-                      <div className="flex items-center gap-1.5 text-sm text-muted-foreground/70">
-                        <MessageCircle className="h-4 w-4" />
-                        <span>{concern.comment_count} comments</span>
-                      </div>
-                      <span className="text-sm text-muted-foreground/50 italic ml-auto">Anonymous</span>
-                    </div>
+                    <Link href={`/concerns/${concern.id}`} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                      Open for full details and comments.
+                    </Link>
+                  </div>
+
+                  {/* Vote Section - Right Side */}
+                  <div className="flex flex-col items-center shrink-0 pt-1 min-w-[100px]">
+                    <span className="text-xs text-muted-foreground uppercase tracking-wider mb-2">VOTES</span>
+                    <span className={cn("text-5xl font-light tabular-nums mb-3",
+                      concern.has_voted ? "text-primary" : "text-foreground")}>
+                      {concern.vote_count}
+                    </span>
+                    <button 
+                      onClick={() => handleVote(concern.id)} 
+                      disabled={votingId === concern.id}
+                      className={cn(
+                        "px-4 py-1.5 rounded text-xs uppercase tracking-wider font-medium transition-colors border",
+                        concern.has_voted 
+                          ? "bg-primary/10 text-primary border-primary/30" 
+                          : "border-border/60 text-muted-foreground hover:text-foreground hover:border-foreground/30"
+                      )}
+                    >
+                      {votingId === concern.id ? (
+                        <Loader2 className="h-3 w-3 animate-spin inline" />
+                      ) : concern.has_voted ? (
+                        "VOTED"
+                      ) : (
+                        "VOTE"
+                      )}
+                    </button>
                   </div>
                 </div>
               </div>

@@ -93,14 +93,6 @@ export default function AdminPage() {
     }
   };
 
-  const timeAgo = (dateStr: string) => {
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    if (hours < 24) return `${hours}h ago`;
-    return `${days}d ago`;
-  };
-
   // Not signed in
   if (status === "unauthenticated") {
     return (
@@ -220,7 +212,7 @@ export default function AdminPage() {
                         <div>
                           <h3 className="font-medium text-primary">{concern.title}</h3>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            {timeAgo(concern.created_at)} · {CATEGORY_LABELS[concern.category]}
+                            {CATEGORY_LABELS[concern.category]}
                           </p>
                         </div>
                         <Badge variant="outline" className={cn("text-xs border-0 shrink-0", STATUS_COLORS[concern.status])}>
