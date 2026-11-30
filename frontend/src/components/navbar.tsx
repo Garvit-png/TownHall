@@ -13,6 +13,7 @@ import { useState } from "react";
 const navLinks = [
   { href: "/concerns", label: "Concerns" },
   { href: "/progress", label: "Progress" },
+  { href: "/about", label: "About" },
 ];
 
 export function Navbar() {
