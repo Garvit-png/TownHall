@@ -34,7 +34,7 @@ export function Navbar() {
           />
           <div className="flex flex-col">
             <span className="text-base font-bold leading-tight">TownHall</span>
-            <span className="text-xs text-muted-foreground leading-tight">Rishihood University</span>
+            <span className="text-xs text-muted-foreground leading-tight">Learner Council</span>
           </div>
         </Link>
 

@@ -35,6 +35,8 @@ export default function ProgressPage() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 5;
 
   useEffect(() => {
     fetchProgress();
@@ -111,6 +113,14 @@ export default function ProgressPage() {
     </div>
   );
 
+  const paginateArray = (arr: Concern[]) => {
+    const start = (page - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    return arr.slice(start, end);
+  };
+
+  const getTotalPages = (arr: Concern[]) => Math.ceil(arr.length / itemsPerPage);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -139,6 +149,7 @@ export default function ProgressPage() {
             </Button>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Yet to Start Column */}
             <div className="space-y-3">
@@ -154,7 +165,7 @@ export default function ProgressPage() {
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {concerns.pending.map(renderConcernCard)}
+                  {paginateArray(concerns.pending).map(renderConcernCard)}
                 </div>
               )}
             </div>
@@ -173,7 +184,7 @@ export default function ProgressPage() {
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {concerns.inProgress.map(renderConcernCard)}
+                  {paginateArray(concerns.inProgress).map(renderConcernCard)}
                 </div>
               )}
             </div>
@@ -192,11 +203,63 @@ export default function ProgressPage() {
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {concerns.resolved.map(renderConcernCard)}
+                  {paginateArray(concerns.resolved).map(renderConcernCard)}
                 </div>
               )}
             </div>
           </div>
+
+          {/* Pagination Controls */}
+          {(concerns.pending.length > itemsPerPage || 
+            concerns.inProgress.length > itemsPerPage || 
+            concerns.resolved.length > itemsPerPage) && (
+            <div className="flex items-center justify-center gap-2 mt-8">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+              >
+                Previous
+              </Button>
+              
+              <div className="flex items-center gap-1">
+                {Array.from({ length: Math.max(
+                  getTotalPages(concerns.pending),
+                  getTotalPages(concerns.inProgress),
+                  getTotalPages(concerns.resolved)
+                ) }, (_, i) => i + 1).map(pageNum => (
+                  <Button
+                    key={pageNum}
+                    variant={page === pageNum ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setPage(pageNum)}
+                    className="w-10"
+                  >
+                    {pageNum}
+                  </Button>
+                ))}
+              </div>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage(p => p + 1)}
+                disabled={page >= Math.max(
+                  getTotalPages(concerns.pending),
+                  getTotalPages(concerns.inProgress),
+                  getTotalPages(concerns.resolved)
+                )}
+              >
+                Next
+              </Button>
+              
+              <span className="text-sm text-muted-foreground ml-2">
+                Page {page}
+              </span>
+            </div>
+          )}
+        </>
         )}
       </main>
     </div>

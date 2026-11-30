@@ -71,7 +71,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-border/60 py-6">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>&copy; 2026 TownHall · Rishihood University</p>
+          <p>&copy; 2026 TownHall · Learner Council</p>
         </div>
       </footer>
     </div>
