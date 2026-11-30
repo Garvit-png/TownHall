@@ -15,7 +15,7 @@ const HINGES = {
   right: { origin: '100% 50%', axis: 'rotateY', sign: -1 }
 };
 
-const SLATS = {
+const SLATS: Record<string, { origins: string[]; clips: string[] }> = {
   rotateX: {
     origins: ['50% 25%', '50% 75%'],
     clips: ['inset(-40% -20% 50% -20%)', 'inset(50% -20% -40% -20%)']
@@ -162,7 +162,10 @@ const FoldText = ({
     const refold = hoverRefold && !reduceMotion ? safeRefold : 0;
     const lift = safeStyle === 'flip' && !reduceMotion ? 0.45 : 0;
     const unfoldDuration = reduceMotion ? Math.min(duration, 0.22) : duration;
-    const staggerVars = { each: reduceMotion ? Math.min(safeStagger, 0.02) : safeStagger, from: staggerFrom };
+    const staggerVars = { 
+      each: reduceMotion ? Math.min(safeStagger, 0.02) : safeStagger, 
+      from: staggerFrom as number | "center" | "end" | "start" | "edges" | "random"
+    };
 
     const pieces = elements.map(element => {
       const parts = safeStyle === 'blinds' ? Array.from(element.children) : [element];
