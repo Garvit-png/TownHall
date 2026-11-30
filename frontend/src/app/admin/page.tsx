@@ -27,6 +27,8 @@ export default function AdminPage() {
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [solutionText, setSolutionText] = useState<Record<string, string>>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const isAdmin = session?.user?.email ? (session.user as any).role === "ADMIN" : false;
 
@@ -39,6 +41,11 @@ export default function AdminPage() {
       setLoading(false);
     }
   }, [status, isAdmin, selectedStatus]);
+
+  // Reset to page 1 when filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedStatus]);
 
   const fetchConcerns = async () => {
     setLoading(true);
@@ -193,8 +200,9 @@ export default function AdminPage() {
             <p className="font-light">No concerns found</p>
           </div>
         ) : (
+          <>
           <div className="space-y-3">
-            {concerns.map((concern) => (
+            {concerns.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((concern) => (
               <div key={concern.id} className="border border-border/60 rounded-lg bg-card overflow-hidden">
                 {/* Main Row */}
                 <div className="p-4">
@@ -313,6 +321,48 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+
+          {/* Pagination */}
+          {concerns.length > itemsPerPage && (
+            <div className="flex items-center justify-center gap-2 mt-8">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </Button>
+              
+              <div className="flex items-center gap-1">
+                {Array.from({ length: Math.ceil(concerns.length / itemsPerPage) }, (_, i) => i + 1).map(pageNum => (
+                  <Button
+                    key={pageNum}
+                    variant={currentPage === pageNum ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className="w-10"
+                  >
+                    {pageNum}
+                  </Button>
+                ))}
+              </div>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.min(Math.ceil(concerns.length / itemsPerPage), p + 1))}
+                disabled={currentPage >= Math.ceil(concerns.length / itemsPerPage)}
+              >
+                Next
+              </Button>
+              
+              <span className="text-sm text-muted-foreground ml-2">
+                Page {currentPage} of {Math.ceil(concerns.length / itemsPerPage)}
+              </span>
+            </div>
+          )}
+          </>
         )}
       </main>
     </div>
