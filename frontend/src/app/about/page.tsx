@@ -12,7 +12,7 @@ export default function AboutPage() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="min-h-[80vh] sm:min-h-screen flex items-start justify-start pt-24 sm:pt-32 pb-12 sm:pb-20 px-3 sm:px-6 lg:px-8 stamp-shake-container">
+      <section className="min-h-[70vh] sm:min-h-screen flex items-start justify-start pt-20 sm:pt-32 pb-12 sm:pb-20 px-3 sm:px-6 lg:px-8 stamp-shake-container">
         <div className="w-full">
           <div className="mb-2 sm:mb-4 stamp-impact-shake">
             <FoldText
