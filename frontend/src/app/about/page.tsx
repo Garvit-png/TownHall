@@ -1,10 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import FoldText from "@/components/ui/fold-text";
-import { MagicText } from "@/components/ui/magic-text";
+import dynamic from "next/dynamic";
 import { Navbar } from "@/components/navbar";
-import { FooterSection } from "@/components/FooterSection";
+
+// Lazy load heavy animation components
+const FoldText = dynamic(() => import("@/components/ui/fold-text").then(mod => ({ default: mod.default })), {
+  ssr: false,
+  loading: () => <div className="text-[clamp(3rem, 18vw, 20rem)] font-sans font-extralight text-primary">ABOUT TOWN HALL</div>
+});
+
+const MagicText = dynamic(() => import("@/components/ui/magic-text").then(mod => ({ MagicText: mod.MagicText })).then(mod => mod.MagicText), {
+  ssr: false,
+  loading: () => <p className="text-base sm:text-xl md:text-2xl text-foreground/90 opacity-50">Loading...</p>
+});
 
 export default function AboutPage() {
   return (
