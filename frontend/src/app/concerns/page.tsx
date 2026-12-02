@@ -349,11 +349,9 @@ function ConcernsContent() {
                     </button>
 
                     {/* Comments Count */}
-                    <div className="flex items-center gap-4 sm:flex-col sm:gap-2 sm:mt-4 sm:pt-4 sm:border-t sm:border-border/40">
-                      <span className="text-xs text-muted-foreground uppercase tracking-wider">COMMENTS</span>
-                      <span className="text-2xl sm:text-3xl font-light tabular-nums text-foreground">
-                        {concern.comment_count || 0}
-                      </span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className="uppercase tracking-wider">Comments</span>
+                      <span className="font-medium text-foreground">{concern.comment_count || 0}</span>
                     </div>
                   </div>
                 </div>
