@@ -110,19 +110,20 @@ function ConcernsContent() {
       return;
     }
     
-    // Prevent unvoting
-    const concern = concerns.find(c => c.id === id);
-    if (concern?.has_voted) {
-      return;
-    }
-    
     setVotingId(id);
 
-    // Optimistic update
+    const concern = concerns.find(c => c.id === id);
+    const isCurrentlyVoted = concern?.has_voted || false;
+
+    // Optimistic update - toggle vote
     setConcerns((prev) =>
       prev.map((c) =>
         c.id === id
-          ? { ...c, vote_count: c.vote_count + 1, has_voted: true }
+          ? { 
+              ...c, 
+              vote_count: isCurrentlyVoted ? c.vote_count - 1 : c.vote_count + 1, 
+              has_voted: !isCurrentlyVoted 
+            }
           : c
       )
     );
@@ -135,15 +136,39 @@ function ConcernsContent() {
       });
       const data = await res.json();
       if (data.success) {
+        // Update with actual server response
         setConcerns((prev) =>
           prev.map((c) =>
             c.id === id ? { ...c, vote_count: data.voteCount, has_voted: data.hasVoted } : c
           )
         );
+      } else {
+        // Revert on error
+        setConcerns((prev) =>
+          prev.map((c) =>
+            c.id === id
+              ? { 
+                  ...c, 
+                  vote_count: isCurrentlyVoted ? c.vote_count + 1 : c.vote_count - 1, 
+                  has_voted: isCurrentlyVoted 
+                }
+              : c
+          )
+        );
       }
-    } catch {
+    } catch (error) {
       // Revert optimistic update on error
-      fetchConcerns();
+      setConcerns((prev) =>
+        prev.map((c) =>
+          c.id === id
+            ? { 
+                ...c, 
+                vote_count: isCurrentlyVoted ? c.vote_count + 1 : c.vote_count - 1, 
+                has_voted: isCurrentlyVoted 
+              }
+            : c
+        )
+      );
     } finally {
       setVotingId(null);
     }
@@ -331,18 +356,18 @@ function ConcernsContent() {
                         e.stopPropagation();
                         handleVote(concern.id);
                       }}
-                      disabled={votingId === concern.id || concern.has_voted}
+                      disabled={votingId === concern.id}
                       className={cn(
                         "px-4 py-1.5 rounded text-xs uppercase tracking-wider font-medium transition-colors border",
                         concern.has_voted 
-                          ? "bg-primary/10 text-primary border-primary/30 cursor-not-allowed opacity-70" 
+                          ? "bg-primary/10 text-primary border-primary/30 hover:bg-primary/5" 
                           : "border-border/60 text-muted-foreground hover:text-foreground hover:border-foreground/30"
                       )}
                     >
                       {votingId === concern.id ? (
                         <Loader2 className="h-3 w-3 animate-spin inline" />
                       ) : concern.has_voted ? (
-                        "VOTED"
+                        "UNVOTE"
                       ) : (
                         "VOTE"
                       )}
