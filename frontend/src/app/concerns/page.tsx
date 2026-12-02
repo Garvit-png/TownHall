@@ -313,8 +313,9 @@ function ConcernsContent() {
                     </p>
                   </div>
 
-                  {/* Vote Section - Right Side on Desktop, Bottom on Mobile */}
-                  <div className="flex sm:flex-col items-center justify-between sm:justify-start gap-4 sm:gap-2 shrink-0 w-full sm:w-auto sm:min-w-[100px] pt-4 sm:pt-1 border-t sm:border-t-0 border-border/40">
+                  {/* Sidebar - Vote & Comments */}
+                  <div className="flex sm:flex-col items-center justify-between sm:justify-start gap-4 sm:gap-6 shrink-0 w-full sm:w-auto sm:min-w-[100px] pt-4 sm:pt-1 border-t sm:border-t-0 border-border/40">
+                    {/* Votes */}
                     <div className="flex items-center gap-4 sm:flex-col sm:gap-2">
                       <span className="text-xs text-muted-foreground uppercase tracking-wider">VOTES</span>
                       <span className={cn("text-3xl sm:text-5xl font-light tabular-nums",
@@ -322,6 +323,8 @@ function ConcernsContent() {
                         {concern.vote_count}
                       </span>
                     </div>
+                    
+                    {/* Vote Button */}
                     <button 
                       onClick={(e) => {
                         e.preventDefault();
@@ -344,6 +347,14 @@ function ConcernsContent() {
                         "VOTE"
                       )}
                     </button>
+
+                    {/* Comments Count */}
+                    <div className="flex items-center gap-4 sm:flex-col sm:gap-2 sm:mt-4 sm:pt-4 sm:border-t sm:border-border/40">
+                      <span className="text-xs text-muted-foreground uppercase tracking-wider">COMMENTS</span>
+                      <span className="text-2xl sm:text-3xl font-light tabular-nums text-foreground">
+                        {concern.comment_count || 0}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Link>
